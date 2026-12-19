@@ -9,13 +9,15 @@
   "dependencies": {
     "@heroui/react": "3.2.9",
     "@heroui/styles": "3.2.9",
+    "drizzle-orm": "1.0.0-rc.6",
     "next": "16.5.3",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
     "@types/react-dom": "19.3.0",
-    "babel-plugin-react-compiler": "1.0.0"
+    "babel-plugin-react-compiler": "1.0.0",
+    "drizzle-kit": "1.0.0-rc.6"
   },
   "ignoreScripts": [
     "sharp",
