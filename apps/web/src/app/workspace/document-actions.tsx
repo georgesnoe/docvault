@@ -150,7 +150,7 @@ export function DocumentActions({
       {status === 'active' && (
         <a
           href={`/api/documents/${documentId}/download`}
-          className='text-xs font-semibold text-blue-700 hover:underline'
+          className='text-xs font-semibold text-blue-700 dark:text-blue-400 hover:underline'
         >
           Download
         </a>
@@ -162,14 +162,14 @@ export function DocumentActions({
             onClick={() =>
               void changeStatus(status === 'archived' ? 'active' : 'archived')
             }
-            className='text-xs text-slate-600 underline disabled:opacity-50'
+            className='text-xs text-slate-600 dark:text-slate-300 underline disabled:opacity-50'
           >
             {status === 'archived' ? 'Unarchive' : 'Archive'}
           </button>
           <button
             disabled={busy}
             onClick={() => void deleteDocument()}
-            className='text-xs text-red-600 underline disabled:opacity-50'
+            className='text-xs text-red-600 dark:text-red-400 underline disabled:opacity-50'
           >
             Delete
           </button>
@@ -179,7 +179,7 @@ export function DocumentActions({
         <button
           disabled={busy}
           onClick={() => void restoreDocument()}
-          className='text-xs font-semibold text-blue-700 underline disabled:opacity-50'
+          className='text-xs font-semibold text-blue-700 dark:text-blue-400 underline disabled:opacity-50'
         >
           Restore
         </button>
@@ -189,14 +189,14 @@ export function DocumentActions({
           <button
             disabled={busy}
             onClick={() => void loadVersions()}
-            className='text-xs text-slate-600 underline disabled:opacity-50'
+            className='text-xs text-slate-600 dark:text-slate-300 underline disabled:opacity-50'
           >
             Version history
           </button>
           <button
             disabled={busy}
             onClick={() => inputRef.current?.click()}
-            className='text-xs text-slate-600 underline disabled:opacity-50'
+            className='text-xs text-slate-600 dark:text-slate-300 underline disabled:opacity-50'
           >
             Upload new version
           </button>
@@ -213,20 +213,20 @@ export function DocumentActions({
       {message && (
         <span
           role='status'
-          className='w-full text-xs text-slate-500'
+          className='w-full text-xs text-slate-500 dark:text-slate-400'
         >
           {message}
         </span>
       )}
       {showVersions && (
-        <div className='w-full rounded-lg bg-slate-50 p-3'>
+        <div className='w-full rounded-lg bg-slate-50 dark:bg-slate-950 p-3'>
           <div className='flex items-center justify-between'>
-            <p className='text-xs font-semibold text-slate-700'>
+            <p className='text-xs font-semibold text-slate-700 dark:text-slate-200'>
               Version history
             </p>
             <button
               onClick={() => setShowVersions(false)}
-              className='text-xs text-slate-500 underline'
+              className='text-xs text-slate-500 dark:text-slate-400 underline'
             >
               Close
             </button>
@@ -236,7 +236,7 @@ export function DocumentActions({
               {versions.map((version) => (
                 <li
                   key={version.id}
-                  className='flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600'
+                  className='flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-300'
                 >
                   <span>
                     v{version.version} - {version.name} �{' '}
@@ -248,7 +248,7 @@ export function DocumentActions({
                     <button
                       disabled={busy}
                       onClick={() => void restoreVersion(version.id)}
-                      className='font-semibold text-blue-700 underline'
+                      className='font-semibold text-blue-700 dark:text-blue-400 underline'
                     >
                       Restore
                     </button>
@@ -257,7 +257,9 @@ export function DocumentActions({
               ))}
             </ul>
           ) : (
-            <p className='mt-2 text-xs text-slate-500'>No versions found.</p>
+            <p className='mt-2 text-xs text-slate-500 dark:text-slate-400'>
+              No versions found.
+            </p>
           )}
         </div>
       )}

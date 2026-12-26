@@ -10,7 +10,8 @@ import {
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { Button, Input, Surface, Typography } from 'heroui-native';
+import { Button, Input, Surface } from 'heroui-native';
+import { Typography } from '../../components/typography';
 import { authClient } from '../../utils/auth/client';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -72,7 +73,7 @@ export default function SignUpScreen() {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      className='flex-1 bg-neutral-100'
+      className='flex-1 bg-neutral-100 dark:bg-neutral-950'
     >
       <ScrollView
         contentContainerStyle={{ flexGrow: 1 }}
@@ -108,9 +109,10 @@ export default function SignUpScreen() {
           </View>
 
           <View className='-mt-12 flex-1 px-4 pb-8'>
-            <Surface className='rounded-3xl bg-white p-6 shadow-sm'>
+            <Surface className='rounded-3xl bg-white dark:bg-neutral-900 p-6 shadow-sm'>
               <View className='gap-4'>
                 <Input
+                  style={{ fontFamily: 'Figtree_400Regular' }}
                   value={name}
                   onChangeText={setName}
                   placeholder='Full name'
@@ -120,6 +122,7 @@ export default function SignUpScreen() {
                 />
 
                 <Input
+                  style={{ fontFamily: 'Figtree_400Regular' }}
                   value={email}
                   onChangeText={setEmail}
                   placeholder='name@company.com'
@@ -131,6 +134,7 @@ export default function SignUpScreen() {
 
                 <View className='relative justify-center'>
                   <Input
+                    style={{ fontFamily: 'Figtree_400Regular' }}
                     value={password}
                     onChangeText={setPassword}
                     placeholder='Password'
@@ -159,6 +163,7 @@ export default function SignUpScreen() {
 
                 <View className='relative justify-center'>
                   <Input
+                    style={{ fontFamily: 'Figtree_400Regular' }}
                     value={confirmPassword}
                     onChangeText={setConfirmPassword}
                     placeholder='Confirm password'
@@ -190,7 +195,7 @@ export default function SignUpScreen() {
                 {errorMessage ? (
                   <Typography
                     type='body-sm'
-                    className='text-red-600'
+                    className='text-red-600 dark:text-red-400'
                   >
                     {errorMessage}
                   </Typography>
@@ -221,7 +226,7 @@ export default function SignUpScreen() {
                     <Typography
                       type='body-sm'
                       weight='semibold'
-                      className='text-[#2563EB]'
+                      className='text-[#2563EB] dark:text-blue-400'
                     >
                       Log In
                     </Typography>
@@ -232,7 +237,7 @@ export default function SignUpScreen() {
           </View>
         </View>
       </ScrollView>
-      <StatusBar barStyle='light-content' />
+      <StatusBar barStyle='auto' />
     </KeyboardAvoidingView>
   );
 }

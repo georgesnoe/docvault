@@ -10,7 +10,8 @@ import {
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { Button, Checkbox, Input, Surface, Typography } from 'heroui-native';
+import { Button, Checkbox, Input, Surface } from 'heroui-native';
+import { Typography } from '../../components/typography';
 import { authClient } from '../../utils/auth/client';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -64,7 +65,7 @@ export default function LoginScreen() {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      className='flex-1 bg-neutral-100'
+      className='flex-1 bg-neutral-100 dark:bg-neutral-950'
     >
       <ScrollView
         contentContainerStyle={{ flexGrow: 1 }}
@@ -100,9 +101,10 @@ export default function LoginScreen() {
           </View>
 
           <View className='-mt-12 flex-1 px-4 pb-8'>
-            <Surface className='rounded-3xl bg-white p-6 shadow-sm'>
+            <Surface className='rounded-3xl bg-white dark:bg-neutral-900 p-6 shadow-sm'>
               <View className='gap-4'>
                 <Input
+                  style={{ fontFamily: 'Figtree_400Regular' }}
                   value={email}
                   onChangeText={setEmail}
                   placeholder='name@company.com'
@@ -114,6 +116,7 @@ export default function LoginScreen() {
 
                 <View className='relative justify-center'>
                   <Input
+                    style={{ fontFamily: 'Figtree_400Regular' }}
                     value={password}
                     onChangeText={setPassword}
                     placeholder='••••••••'
@@ -168,7 +171,7 @@ export default function LoginScreen() {
                     <Typography
                       type='body-sm'
                       weight='medium'
-                      className='text-[#2563EB]'
+                      className='text-[#2563EB] dark:text-blue-400'
                     >
                       Forgot Password ?
                     </Typography>
@@ -178,20 +181,26 @@ export default function LoginScreen() {
                 {errorMessage ? (
                   <Typography
                     type='body-sm'
-                    className='text-red-600'
+                    className='text-red-600 dark:text-red-400'
                   >
                     {errorMessage}
                   </Typography>
                 ) : null}
 
                 <Pressable
-                  onPress={() => router.push({
-                    pathname: '/(auth)/verify-email',
-                    params: { email: email.trim() },
-                  })}
+                  onPress={() =>
+                    router.push({
+                      pathname: '/(auth)/verify-email',
+                      params: { email: email.trim() },
+                    })
+                  }
                   className='self-start'
                 >
-                  <Typography type='body-sm' weight='medium' className='text-[#2563EB]'>
+                  <Typography
+                    type='body-sm'
+                    weight='medium'
+                    className='text-[#2563EB] dark:text-blue-400'
+                  >
                     Renvoyer l’e-mail de vérification
                   </Typography>
                 </Pressable>
@@ -221,7 +230,7 @@ export default function LoginScreen() {
                     <Typography
                       type='body-sm'
                       weight='semibold'
-                      className='text-[#2563EB]'
+                      className='text-[#2563EB] dark:text-blue-400'
                     >
                       Sign Up
                     </Typography>
@@ -232,7 +241,7 @@ export default function LoginScreen() {
           </View>
         </View>
       </ScrollView>
-      <StatusBar barStyle='light-content' />
+      <StatusBar barStyle='auto' />
     </KeyboardAvoidingView>
   );
 }

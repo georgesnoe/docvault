@@ -17,7 +17,7 @@ const features = [
 
 export default function Home() {
   return (
-    <main className='min-h-screen bg-[#f7f8fc] text-slate-900'>
+    <main className='min-h-screen bg-[#f7f8fc] dark:bg-slate-950 text-slate-900 dark:text-slate-100'>
       <nav className='mx-auto flex max-w-7xl items-center justify-between px-6 py-6'>
         <Link
           href='/'
@@ -28,7 +28,7 @@ export default function Home() {
         <div className='flex items-center gap-3'>
           <Link
             href='/login'
-            className='rounded-lg px-4 py-2 text-sm font-medium hover:bg-slate-100'
+            className='rounded-lg px-4 py-2 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800'
           >
             Sign in
           </Link>
@@ -42,13 +42,13 @@ export default function Home() {
       </nav>
       <section className='mx-auto grid max-w-7xl gap-12 px-6 pb-24 pt-20 md:grid-cols-[1.1fr_0.9fr] md:items-center'>
         <div>
-          <p className='mb-5 inline-flex rounded-full bg-blue-50 px-3 py-1 text-sm font-semibold text-blue-700'>
+          <p className='mb-5 inline-flex rounded-full bg-blue-50 dark:bg-blue-950/40 px-3 py-1 text-sm font-semibold text-blue-700 dark:text-blue-400'>
             Enterprise document management
           </p>
           <h1 className='max-w-3xl text-5xl font-bold leading-tight tracking-tight md:text-6xl'>
             Your documents. Organized, protected, accessible.
           </h1>
-          <p className='mt-6 max-w-xl text-lg leading-8 text-slate-600'>
+          <p className='mt-6 max-w-xl text-lg leading-8 text-slate-600 dark:text-slate-300'>
             A shared home for your organization’s files, with clear structure,
             controlled access and document history.
           </p>
@@ -61,21 +61,21 @@ export default function Home() {
             </Link>
             <Link
               href='/login'
-              className='rounded-xl border border-slate-300 bg-white px-6 py-3 font-semibold hover:bg-slate-50'
+              className='rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-6 py-3 font-semibold hover:bg-slate-50 dark:hover:bg-slate-800'
             >
               Sign in
             </Link>
           </div>
         </div>
-        <div className='rounded-3xl border border-slate-200 bg-white p-5 shadow-xl shadow-slate-200/60'>
-          <div className='flex items-center justify-between border-b border-slate-100 pb-4'>
+        <div className='rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-xl shadow-slate-200/60 dark:shadow-black/30'>
+          <div className='flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4'>
             <div>
               <p className='text-sm font-semibold'>Workspace overview</p>
-              <p className='text-xs text-slate-500'>
+              <p className='text-xs text-slate-500 dark:text-slate-400'>
                 A clearer view of company files
               </p>
             </div>
-            <span className='rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700'>
+            <span className='rounded-full bg-emerald-50 dark:bg-emerald-950/40 px-3 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-400'>
               Private
             </span>
           </div>
@@ -84,23 +84,23 @@ export default function Home() {
               (name, index) => (
                 <div
                   key={name}
-                  className='flex items-center gap-3 rounded-xl bg-slate-50 p-4'
+                  className='flex items-center gap-3 rounded-xl bg-slate-50 dark:bg-slate-950 p-4'
                 >
-                  <div className='flex h-10 w-10 items-center justify-center rounded-lg bg-blue-100 text-blue-700'>
+                  <div className='flex h-10 w-10 items-center justify-center rounded-lg bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-400'>
                     ▰
                   </div>
                   <div className='flex-1'>
                     <p className='font-medium'>{name}</p>
-                    <p className='text-xs text-slate-500'>
+                    <p className='text-xs text-slate-500 dark:text-slate-400'>
                       {[24, 18, 12, 31][index]} documents
                     </p>
                   </div>
-                  <span className='text-slate-400'>›</span>
+                  <span className='text-slate-400 dark:text-slate-500'>›</span>
                 </div>
               ),
             )}
           </div>
-          <p className='mt-4 text-center text-xs text-slate-400'>
+          <p className='mt-4 text-center text-xs text-slate-400 dark:text-slate-500'>
             Illustrative workspace preview
           </p>
         </div>
@@ -109,10 +109,10 @@ export default function Home() {
         {features.map((feature) => (
           <article
             key={feature.title}
-            className='rounded-2xl border border-slate-200 bg-white p-6'
+            className='rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6'
           >
             <h2 className='font-semibold'>{feature.title}</h2>
-            <p className='mt-2 text-sm leading-6 text-slate-600'>
+            <p className='mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300'>
               {feature.description}
             </p>
           </article>

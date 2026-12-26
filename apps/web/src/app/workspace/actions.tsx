@@ -68,7 +68,7 @@ export function WorkspaceActions({
   }
 
   return (
-    <div className='mt-6 rounded-2xl border border-slate-200 bg-white p-5'>
+    <div className='mt-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5'>
       <div className='flex flex-wrap items-center gap-3'>
         <form
           onSubmit={createFolder}
@@ -81,11 +81,11 @@ export function WorkspaceActions({
             value={folderName}
             onChange={(event) => setFolderName(event.target.value)}
             placeholder='New folder name'
-            className='min-w-48 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm'
+            className='min-w-48 flex-1 rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm'
           />
           <button
             disabled={busy}
-            className='rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold disabled:opacity-50'
+            className='rounded-lg border border-slate-300 dark:border-slate-700 px-4 py-2 text-sm font-semibold disabled:opacity-50'
           >
             Create folder
           </button>
@@ -105,12 +105,14 @@ export function WorkspaceActions({
       {message && (
         <p
           role='status'
-          className='mt-3 text-sm text-slate-600'
+          className='mt-3 text-sm text-slate-600 dark:text-slate-300'
         >
           {message}
         </p>
       )}
-      <p className='mt-2 text-xs text-slate-400'>Maximum upload size: 25 MB.</p>
+      <p className='mt-2 text-xs text-slate-400 dark:text-slate-500'>
+        Maximum upload size: 25 MB.
+      </p>
     </div>
   );
 }

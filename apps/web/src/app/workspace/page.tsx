@@ -51,8 +51,8 @@ export default async function WorkspacePage() {
     : [];
 
   return (
-    <main className='min-h-screen bg-slate-50'>
-      <header className='border-b border-slate-200 bg-white'>
+    <main className='min-h-screen bg-slate-50 dark:bg-slate-950'>
+      <header className='border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'>
         <div className='mx-auto flex max-w-7xl items-center justify-between px-6 py-4'>
           <Link
             href='/'
@@ -61,9 +61,11 @@ export default async function WorkspacePage() {
             DocVault
           </Link>
           <div className='flex items-center gap-4'>
-            <span className='text-sm text-slate-600'>{session.user.name}</span>
+            <span className='text-sm text-slate-600 dark:text-slate-300'>
+              {session.user.name}
+            </span>
             <form action={signOut}>
-              <button className='text-sm font-medium text-slate-600 hover:text-slate-900'>
+              <button className='text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100'>
                 Sign out
               </button>
             </form>
@@ -73,24 +75,26 @@ export default async function WorkspacePage() {
       <div className='mx-auto max-w-7xl px-6 py-10'>
         <div className='flex flex-wrap items-end justify-between gap-4'>
           <div>
-            <p className='text-sm font-medium text-blue-700'>Workspace</p>
+            <p className='text-sm font-medium text-blue-700 dark:text-blue-400'>
+              Workspace
+            </p>
             <h1 className='mt-1 text-3xl font-bold'>
               {activeOrganization?.name ?? 'Your workspace'}
             </h1>
-            <p className='mt-2 text-sm text-slate-500'>
+            <p className='mt-2 text-sm text-slate-500 dark:text-slate-400'>
               Your organization’s documents and folders.
             </p>
           </div>
           {activeOrganization && (
-            <span className='rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold capitalize text-blue-700'>
+            <span className='rounded-full bg-blue-50 dark:bg-blue-950/40 px-3 py-1 text-xs font-semibold capitalize text-blue-700 dark:text-blue-400'>
               {activeOrganization.role}
             </span>
           )}
         </div>
         {!activeOrganization ? (
-          <section className='mt-8 rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center'>
+          <section className='mt-8 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-10 text-center'>
             <h2 className='text-lg font-semibold'>Create your organization</h2>
-            <p className='mt-2 text-sm text-slate-500'>
+            <p className='mt-2 text-sm text-slate-500 dark:text-slate-400'>
               Set up your company workspace to start organizing documents.
             </p>
             <CreateOrganization />
@@ -108,7 +112,7 @@ export default async function WorkspacePage() {
               </>
             )}
             <div className='mt-6 grid gap-6 md:grid-cols-2'>
-              <section className='rounded-2xl border border-slate-200 bg-white p-6'>
+              <section className='rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6'>
                 <h2 className='font-semibold'>Folders</h2>
                 {folders.length ? (
                   <ul className='mt-4 space-y-3'>
@@ -117,16 +121,20 @@ export default async function WorkspacePage() {
                         key={item.id}
                         className='flex items-center gap-3 text-sm'
                       >
-                        <span className='text-blue-600'>▰</span>
+                        <span className='text-blue-600 dark:text-blue-400 dark:text-blue-400'>
+                          ▰
+                        </span>
                         {item.name}
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <p className='mt-4 text-sm text-slate-500'>No folders yet.</p>
+                  <p className='mt-4 text-sm text-slate-500 dark:text-slate-400'>
+                    No folders yet.
+                  </p>
                 )}
               </section>
-              <section className='rounded-2xl border border-slate-200 bg-white p-6'>
+              <section className='rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6'>
                 <h2 className='font-semibold'>Recent documents</h2>
                 {documents.length ? (
                   <ul className='mt-4 space-y-3'>
@@ -137,10 +145,10 @@ export default async function WorkspacePage() {
                       >
                         <div className='min-w-0 flex-1'>
                           <div className='flex flex-wrap items-center gap-2'>
-                            <span className='truncate font-medium text-slate-800'>
+                            <span className='truncate font-medium text-slate-800 dark:text-slate-100'>
                               {item.name}
                             </span>
-                            <span className='rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold uppercase text-slate-500'>
+                            <span className='rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[10px] font-semibold uppercase text-slate-500 dark:text-slate-400'>
                               {item.status}
                             </span>
                           </div>
@@ -153,14 +161,14 @@ export default async function WorkspacePage() {
                             }
                           />
                         </div>
-                        <span className='shrink-0 text-xs text-slate-400'>
+                        <span className='shrink-0 text-xs text-slate-400 dark:text-slate-500'>
                           {item.size.toLocaleString()} bytes
                         </span>
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <p className='mt-4 text-sm text-slate-500'>
+                  <p className='mt-4 text-sm text-slate-500 dark:text-slate-400'>
                     No documents yet.
                   </p>
                 )}

@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import * as DocumentPicker from 'expo-document-picker';
 import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Surface, Typography } from 'heroui-native';
+import { Surface } from 'heroui-native';
+import { Typography } from '../../../components/typography';
 import { apiDownloadFile, apiFetch, apiUploadFile } from '../../../utils/api';
 
 type Folder = { id: string; name: string; parentId: string | null };
@@ -132,13 +133,13 @@ export default function OrganizationScreen() {
 
   return (
     <ScrollView
-      className='flex-1 bg-neutral-100'
+      className='flex-1 bg-neutral-100 dark:bg-neutral-950'
       contentContainerStyle={{ padding: 24, paddingTop: 60 }}
     >
       <Pressable onPress={() => router.back()}>
         <Typography
           type='body-sm'
-          className='text-blue-700'
+          className='text-blue-700 dark:text-blue-400'
         >
           ‹ Workspaces
         </Typography>
@@ -166,7 +167,7 @@ export default function OrganizationScreen() {
       {actionMessage ? (
         <Typography
           type='body-sm'
-          className='mt-3 text-slate-600'
+          className='mt-3 text-slate-600 dark:text-neutral-300'
         >
           {actionMessage}
         </Typography>
@@ -176,13 +177,13 @@ export default function OrganizationScreen() {
       ) : error ? (
         <Typography
           type='body-sm'
-          className='mt-6 text-red-600'
+          className='mt-6 text-red-600 dark:text-red-400'
         >
           {error}
         </Typography>
       ) : (
         <>
-          <Surface className='mt-6 rounded-2xl bg-white p-5'>
+          <Surface className='mt-6 rounded-2xl bg-white dark:bg-neutral-900 p-5'>
             <Typography
               type='h3'
               weight='semibold'
@@ -197,7 +198,7 @@ export default function OrganizationScreen() {
                 >
                   <Typography
                     type='body'
-                    className='text-blue-700'
+                    className='text-blue-700 dark:text-blue-400'
                   >
                     ▰
                   </Typography>
@@ -219,7 +220,7 @@ export default function OrganizationScreen() {
               </Typography>
             )}
           </Surface>
-          <Surface className='mt-5 rounded-2xl bg-white p-5'>
+          <Surface className='mt-5 rounded-2xl bg-white dark:bg-neutral-900 p-5'>
             <Typography
               type='h3'
               weight='semibold'
@@ -230,7 +231,7 @@ export default function OrganizationScreen() {
               documents.map((document) => (
                 <View
                   key={document.id}
-                  className='mt-4 border-b border-neutral-100 pb-3'
+                  className='mt-4 border-b border-neutral-100 dark:border-neutral-800 pb-3'
                 >
                   <Typography
                     type='body'
@@ -253,7 +254,7 @@ export default function OrganizationScreen() {
                     <Typography
                       type='body-sm'
                       weight='semibold'
-                      className='text-blue-700'
+                      className='text-blue-700 dark:text-blue-400'
                     >
                       Download
                     </Typography>

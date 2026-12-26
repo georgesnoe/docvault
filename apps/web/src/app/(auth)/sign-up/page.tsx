@@ -18,10 +18,14 @@ export default function SignUpPage() {
     setError('');
     setBusy(true);
     try {
-      const requestedCallback = new URLSearchParams(window.location.search).get('callbackURL');
-      const callbackURL = requestedCallback?.startsWith('/') && !requestedCallback.startsWith('//')
-        ? requestedCallback
-        : '/workspace';
+      const requestedCallback = new URLSearchParams(window.location.search).get(
+        'callbackURL',
+      );
+      const callbackURL =
+        requestedCallback?.startsWith('/') &&
+        !requestedCallback.startsWith('//')
+          ? requestedCallback
+          : '/workspace';
       const result = await authClient.signUp.email({
         name: name.trim(),
         email: email.trim(),
@@ -30,7 +34,10 @@ export default function SignUpPage() {
       });
       if (result.error)
         setError(result.error.message ?? 'Unable to create account.');
-      else router.replace(`/verify-email?email=${encodeURIComponent(email.trim())}&callbackURL=${encodeURIComponent(callbackURL)}`);
+      else
+        router.replace(
+          `/verify-email?email=${encodeURIComponent(email.trim())}&callbackURL=${encodeURIComponent(callbackURL)}`,
+        );
     } catch {
       setError('A network error occurred. Please try again.');
     } finally {
@@ -39,10 +46,10 @@ export default function SignUpPage() {
   }
 
   return (
-    <main className='flex min-h-screen items-center justify-center bg-slate-50 px-5 py-12'>
+    <main className='flex min-h-screen items-center justify-center bg-slate-50 dark:bg-slate-950 px-5 py-12'>
       <form
         onSubmit={submit}
-        className='w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm'
+        className='w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 shadow-sm'
       >
         <Link
           href='/'
@@ -51,7 +58,7 @@ export default function SignUpPage() {
           DocVault
         </Link>
         <h1 className='mt-8 text-2xl font-bold'>Create your account</h1>
-        <p className='mt-2 text-sm text-slate-500'>
+        <p className='mt-2 text-sm text-slate-500 dark:text-slate-400'>
           Start a secure workspace for your organization.
         </p>
         <label className='mt-7 block text-sm font-medium'>
@@ -61,7 +68,7 @@ export default function SignUpPage() {
             value={name}
             onChange={(event) => setName(event.target.value)}
             autoComplete='name'
-            className='mt-2 w-full rounded-lg border border-slate-300 px-3 py-2.5 outline-none focus:border-blue-600'
+            className='mt-2 w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2.5 outline-none focus:border-blue-600'
           />
         </label>
         <label className='mt-4 block text-sm font-medium'>
@@ -72,7 +79,7 @@ export default function SignUpPage() {
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             autoComplete='email'
-            className='mt-2 w-full rounded-lg border border-slate-300 px-3 py-2.5 outline-none focus:border-blue-600'
+            className='mt-2 w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2.5 outline-none focus:border-blue-600'
           />
         </label>
         <label className='mt-4 block text-sm font-medium'>
@@ -84,13 +91,13 @@ export default function SignUpPage() {
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             autoComplete='new-password'
-            className='mt-2 w-full rounded-lg border border-slate-300 px-3 py-2.5 outline-none focus:border-blue-600'
+            className='mt-2 w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2.5 outline-none focus:border-blue-600'
           />
         </label>
         {error && (
           <p
             role='alert'
-            className='mt-4 text-sm text-red-600'
+            className='mt-4 text-sm text-red-600 dark:text-red-400'
           >
             {error}
           </p>
@@ -101,10 +108,10 @@ export default function SignUpPage() {
         >
           {busy ? 'Creating account…' : 'Create account'}
         </button>
-        <p className='mt-6 text-center text-sm text-slate-500'>
+        <p className='mt-6 text-center text-sm text-slate-500 dark:text-slate-400'>
           Already registered?{' '}
           <Link
-            className='font-semibold text-blue-700'
+            className='font-semibold text-blue-700 dark:text-blue-400'
             href='/login'
           >
             Sign in

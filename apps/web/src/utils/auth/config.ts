@@ -17,7 +17,10 @@ function escapeHtml(value: string) {
 
 const trustedOrigins = [
   'docvault://',
-  ...(process.env.NODE_ENV === 'development' ? ['exp://'] : []),
+  new URL(env.authUrl()).origin,
+  ...(process.env.NODE_ENV === 'development'
+    ? ['exp://', 'http://localhost:3000', 'http://127.0.0.1:3000']
+    : []),
 ];
 
 export const auth = betterAuth({

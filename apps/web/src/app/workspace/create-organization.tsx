@@ -44,13 +44,13 @@ export function CreateOrganization() {
           value={name}
           onChange={(event) => setName(event.target.value)}
           placeholder='Acme Inc.'
-          className='mt-2 w-full rounded-lg border border-slate-300 px-3 py-2.5'
+          className='mt-2 w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2.5'
         />
       </label>
       {error && (
         <p
           role='alert'
-          className='mt-2 text-sm text-red-600'
+          className='mt-2 text-sm text-red-600 dark:text-red-400'
         >
           {error}
         </p>

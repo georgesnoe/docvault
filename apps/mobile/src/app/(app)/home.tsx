@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Surface, Typography } from 'heroui-native';
+import { Surface } from 'heroui-native';
+import { Typography } from '../../components/typography';
 import { authClient } from '../../utils/auth/client';
 import { apiFetch } from '../../utils/api';
 
@@ -42,7 +43,7 @@ export default function HomeScreen() {
 
   return (
     <ScrollView
-      className='flex-1 bg-neutral-100'
+      className='flex-1 bg-neutral-100 dark:bg-neutral-950'
       contentContainerStyle={{ padding: 24, paddingTop: 64 }}
     >
       <View className='flex-row items-center justify-between'>
@@ -63,13 +64,13 @@ export default function HomeScreen() {
         <Pressable onPress={logout}>
           <Typography
             type='body-sm'
-            className='text-blue-700'
+            className='text-blue-700 dark:text-blue-400'
           >
             Sign out
           </Typography>
         </Pressable>
       </View>
-      <Surface className='mt-8 rounded-2xl bg-white p-5'>
+      <Surface className='mt-8 rounded-2xl bg-white dark:bg-neutral-900 p-5'>
         <Typography
           type='h3'
           weight='semibold'
@@ -88,7 +89,7 @@ export default function HomeScreen() {
         ) : error ? (
           <Typography
             type='body-sm'
-            className='mt-5 text-red-600'
+            className='mt-5 text-red-600 dark:text-red-400'
           >
             {error}
           </Typography>
@@ -99,7 +100,7 @@ export default function HomeScreen() {
               onPress={() =>
                 router.push(`/(app)/organization/${organization.id}`)
               }
-              className='mt-4 rounded-xl bg-neutral-100 p-4'
+              className='mt-4 rounded-xl bg-neutral-100 dark:bg-neutral-800 p-4'
             >
               <Typography
                 type='body'
