@@ -22,14 +22,19 @@
   "author": "Kossi Georges-Noé AHOMBO",
   "workspaces": [
     "apps/*",
-    "workspaces/*"
+    "packages/*"
   ],
   "scripts": {
     "dev:web": "bun -F web dev",
     "dev:mobile": "bun -F mobile start",
     "build:web": "bun -F web build",
+    "db:generate": "bun -F web db:generate",
+    "db:migrate": "bun -F web db:migrate",
+    "db:push": "bun -F web db:push",
+    "db:studio": "bun -F web db:studio",
     "lint": "eslint .",
-    "format": "prettier --format ."
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
     "@eslint-react/eslint-plugin": "5.30.9",
