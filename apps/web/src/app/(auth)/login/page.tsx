@@ -22,7 +22,13 @@ export default function LoginPage() {
         password,
       });
       if (result.error) setError(result.error.message ?? 'Unable to sign in.');
-      else router.replace('/workspace');
+      else {
+        const requestedCallback = new URLSearchParams(window.location.search).get('callbackURL');
+        const callbackURL = requestedCallback?.startsWith('/') && !requestedCallback.startsWith('//')
+          ? requestedCallback
+          : '/workspace';
+        router.replace(callbackURL);
+      }
     } catch {
       setError('A network error occurred. Please try again.');
     } finally {

@@ -1,5 +1,6 @@
 import { relations } from 'drizzle-orm/_relations';
 import {
+  bigint,
   boolean,
   index,
   integer,
@@ -91,6 +92,13 @@ export const account = pgTable(
   (table) => [index('account_user_id_idx').on(table.userId)],
 );
 
+export const rateLimit = pgTable('rate_limit', {
+  id: text('id').primaryKey(),
+  key: text('key').notNull().unique(),
+  count: integer('count').notNull(),
+  lastRequest: bigint('last_request', { mode: 'number' }).notNull(),
+});
+
 export const verification = pgTable(
   'verification',
   {
@@ -139,6 +147,35 @@ export const organizationMember = pgTable(
       table.userId,
     ),
     index('organization_member_user_id_idx').on(table.userId),
+  ],
+);
+
+export const organizationInvitation = pgTable(
+  'organization_invitation',
+  {
+    id: text('id').primaryKey(),
+    organizationId: text('organization_id')
+      .notNull()
+      .references(() => organization.id, { onDelete: 'cascade' }),
+    email: text('email').notNull(),
+    role: organizationRole('role').default('member').notNull(),
+    tokenHash: text('token_hash').notNull().unique(),
+    invitedById: text('invited_by_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    acceptedAt: timestamp('accepted_at', { withTimezone: true }),
+    revokedAt: timestamp('revoked_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index('organization_invitation_org_email_idx').on(
+      table.organizationId,
+      table.email,
+    ),
+    index('organization_invitation_expiry_idx').on(table.expiresAt),
   ],
 );
 
@@ -201,6 +238,8 @@ export const documentVersion = pgTable(
       .notNull()
       .references(() => document.id, { onDelete: 'cascade' }),
     version: integer('version').notNull(),
+    name: text('name').notNull(),
+    mimeType: text('mime_type'),
     storageKey: text('storage_key').notNull().unique(),
     size: integer('size').notNull(),
     checksum: text('checksum'),
@@ -253,6 +292,7 @@ export const userRelations = relations(user, ({ many }) => ({
   sessions: many(session),
   accounts: many(account),
   memberships: many(organizationMember),
+  invitationsSent: many(organizationInvitation),
   auditLogs: many(auditLog),
 }));
 
@@ -260,10 +300,25 @@ export const organizationRelations = relations(
   organization,
   ({ many, one }) => ({
     members: many(organizationMember),
+    invitations: many(organizationInvitation),
     folders: many(folder),
     documents: many(document),
     creator: one(user, {
       fields: [organization.createdById],
+      references: [user.id],
+    }),
+  }),
+);
+
+export const organizationInvitationRelations = relations(
+  organizationInvitation,
+  ({ one }) => ({
+    organization: one(organization, {
+      fields: [organizationInvitation.organizationId],
+      references: [organization.id],
+    }),
+    invitedBy: one(user, {
+      fields: [organizationInvitation.invitedById],
       references: [user.id],
     }),
   }),

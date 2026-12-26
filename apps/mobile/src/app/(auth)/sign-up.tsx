@@ -58,7 +58,10 @@ export default function SignUpScreen() {
         return;
       }
 
-      router.replace('/');
+      router.replace({
+        pathname: '/(auth)/verify-email',
+        params: { email: trimmedEmail },
+      });
     } catch {
       setErrorMessage('Une erreur réseau est survenue. Réessayez.');
     } finally {

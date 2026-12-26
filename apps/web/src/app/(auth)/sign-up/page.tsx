@@ -18,14 +18,19 @@ export default function SignUpPage() {
     setError('');
     setBusy(true);
     try {
+      const requestedCallback = new URLSearchParams(window.location.search).get('callbackURL');
+      const callbackURL = requestedCallback?.startsWith('/') && !requestedCallback.startsWith('//')
+        ? requestedCallback
+        : '/workspace';
       const result = await authClient.signUp.email({
         name: name.trim(),
         email: email.trim(),
         password,
+        callbackURL,
       });
       if (result.error)
         setError(result.error.message ?? 'Unable to create account.');
-      else router.replace('/workspace');
+      else router.replace(`/verify-email?email=${encodeURIComponent(email.trim())}&callbackURL=${encodeURIComponent(callbackURL)}`);
     } catch {
       setError('A network error occurred. Please try again.');
     } finally {

@@ -184,6 +184,18 @@ export default function LoginScreen() {
                   </Typography>
                 ) : null}
 
+                <Pressable
+                  onPress={() => router.push({
+                    pathname: '/(auth)/verify-email',
+                    params: { email: email.trim() },
+                  })}
+                  className='self-start'
+                >
+                  <Typography type='body-sm' weight='medium' className='text-[#2563EB]'>
+                    Renvoyer l’e-mail de vérification
+                  </Typography>
+                </Pressable>
+
                 <Button
                   onPress={handleLogin}
                   isDisabled={loading}

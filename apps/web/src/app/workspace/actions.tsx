@@ -95,6 +95,7 @@ export function WorkspaceActions({
           <input
             ref={inputRef}
             type='file'
+            accept='.pdf,.jpg,.jpeg,.png,.webp,.csv'
             className='sr-only'
             disabled={busy}
             onChange={upload}

@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
+import * as DocumentPicker from 'expo-document-picker';
 import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Surface, Typography } from 'heroui-native';
-import { apiFetch } from '../../../utils/api';
+import { apiDownloadFile, apiFetch, apiUploadFile } from '../../../utils/api';
 
 type Folder = { id: string; name: string; parentId: string | null };
 type DocumentItem = {
@@ -21,6 +22,8 @@ export default function OrganizationScreen() {
   const [documents, setDocuments] = useState<DocumentItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [busyAction, setBusyAction] = useState(false);
+  const [actionMessage, setActionMessage] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -57,6 +60,76 @@ export default function OrganizationScreen() {
     };
   }, [organizationId]);
 
+  async function uploadDocument() {
+    setBusyAction(true);
+    setActionMessage('');
+    try {
+      const result = await DocumentPicker.getDocumentAsync({
+        type: [
+          'application/pdf',
+          'image/jpeg',
+          'image/png',
+          'image/webp',
+          'text/csv',
+        ],
+        copyToCacheDirectory: true,
+      });
+      if (result.canceled) return;
+      const file = result.assets[0];
+      if (file.size && file.size > 25 * 1024 * 1024) {
+        throw new Error('Files must be 25 MB or smaller.');
+      }
+      const extension = file.name.split('.').pop()?.toLowerCase() ?? '';
+      const mimeType =
+        file.mimeType ??
+        {
+          pdf: 'application/pdf',
+          jpg: 'image/jpeg',
+          jpeg: 'image/jpeg',
+          png: 'image/png',
+          webp: 'image/webp',
+          csv: 'text/csv',
+        }[extension] ??
+        'application/octet-stream';
+      const response = await apiUploadFile(
+        `/api/organizations/${organizationId}/documents`,
+        file.uri,
+        mimeType,
+      );
+      const created = response.document as Omit<DocumentItem, 'createdAt'>;
+      setDocuments((current) => [
+        { ...created, createdAt: new Date().toISOString() },
+        ...current,
+      ]);
+      setActionMessage(`${file.name} uploaded.`);
+    } catch (reason) {
+      setActionMessage(
+        reason instanceof Error ? reason.message : 'Upload failed.',
+      );
+    } finally {
+      setBusyAction(false);
+    }
+  }
+
+  async function downloadDocument(item: DocumentItem) {
+    setBusyAction(true);
+    setActionMessage('');
+    try {
+      await apiDownloadFile(
+        `/api/documents/${item.id}/download`,
+        item.name,
+        item.mimeType ?? 'application/octet-stream',
+      );
+      setActionMessage(`${item.name} is ready to share or save.`);
+    } catch (reason) {
+      setActionMessage(
+        reason instanceof Error ? reason.message : 'Download failed.',
+      );
+    } finally {
+      setBusyAction(false);
+    }
+  }
+
   return (
     <ScrollView
       className='flex-1 bg-neutral-100'
@@ -77,6 +150,27 @@ export default function OrganizationScreen() {
       >
         Organization files
       </Typography>
+      <Pressable
+        disabled={busyAction}
+        onPress={() => void uploadDocument()}
+        className='mt-5 self-start rounded-xl bg-blue-700 px-4 py-3 disabled:opacity-50'
+      >
+        <Typography
+          type='body-sm'
+          weight='semibold'
+          className='text-white'
+        >
+          {busyAction ? 'Please wait…' : 'Upload document'}
+        </Typography>
+      </Pressable>
+      {actionMessage ? (
+        <Typography
+          type='body-sm'
+          className='mt-3 text-slate-600'
+        >
+          {actionMessage}
+        </Typography>
+      ) : null}
       {loading ? (
         <ActivityIndicator className='mt-8' />
       ) : error ? (
@@ -151,6 +245,19 @@ export default function OrganizationScreen() {
                     {document.size.toLocaleString()} bytes ·{' '}
                     {document.mimeType ?? 'Unknown type'}
                   </Typography>
+                  <Pressable
+                    disabled={busyAction}
+                    onPress={() => void downloadDocument(document)}
+                    className='mt-2 self-start rounded-lg border border-blue-200 px-3 py-2 disabled:opacity-50'
+                  >
+                    <Typography
+                      type='body-sm'
+                      weight='semibold'
+                      className='text-blue-700'
+                    >
+                      Download
+                    </Typography>
+                  </Pressable>
                 </View>
               ))
             ) : (

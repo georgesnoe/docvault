@@ -4,6 +4,16 @@ import { expo } from '@better-auth/expo';
 import { db } from '@/utils/db/config';
 import * as schema from '@/utils/db/schema';
 import { env } from '@/utils/env';
+import { sendEmail } from '@/utils/email';
+
+function escapeHtml(value: string) {
+  return value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
 
 const trustedOrigins = [
   'docvault://',
@@ -22,5 +32,23 @@ export const auth = betterAuth({
   }),
   emailAndPassword: {
     enabled: true,
+    requireEmailVerification: true,
+  },
+  emailVerification: {
+    sendOnSignUp: true,
+    autoSignInAfterVerification: true,
+    sendVerificationEmail: async ({ user, url }) => {
+      await sendEmail({
+        to: user.email,
+        subject: 'Verify your DocVault email address',
+        html: `<p>Hello ${escapeHtml(user.name)},</p><p>Confirm your email address to activate your DocVault account.</p><p><a href="${url}">Verify email address</a></p><p>If you did not create a DocVault account, you can ignore this message.</p>`,
+      });
+    },
+  },
+  rateLimit: {
+    enabled: true,
+    storage: 'database',
+    window: 60,
+    max: 100,
   },
 });

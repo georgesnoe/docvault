@@ -15,11 +15,13 @@
     "@docvault/shared": "workspace:*",
     "@heroui/react": "3.2.9",
     "@heroui/styles": "3.2.9",
+    "@supabase/supabase-js": "^2.121.0",
     "drizzle-orm": "1.0.0-rc.6",
     "next": "16.5.3",
     "postgres": "^4.4.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "resend": "^6.51.2"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",

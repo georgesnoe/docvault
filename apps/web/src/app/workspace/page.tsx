@@ -12,6 +12,8 @@ import {
 import { signOut } from '@/utils/auth/actions';
 import { CreateOrganization } from './create-organization';
 import { WorkspaceActions } from './actions';
+import { DocumentActions } from './document-actions';
+import { OrganizationInvitations } from './invitations';
 
 export default async function WorkspacePage() {
   const session = await getCurrentSession();
@@ -95,7 +97,16 @@ export default async function WorkspacePage() {
           </section>
         ) : (
           <>
-            <WorkspaceActions organizationId={activeOrganization.id} />
+            {(activeOrganization.role === 'owner' ||
+              activeOrganization.role === 'admin') && (
+              <>
+                <WorkspaceActions organizationId={activeOrganization.id} />
+                <OrganizationInvitations
+                  organizationId={activeOrganization.id}
+                  canInviteAdmin={activeOrganization.role === 'owner'}
+                />
+              </>
+            )}
             <div className='mt-6 grid gap-6 md:grid-cols-2'>
               <section className='rounded-2xl border border-slate-200 bg-white p-6'>
                 <h2 className='font-semibold'>Folders</h2>
@@ -124,12 +135,24 @@ export default async function WorkspacePage() {
                         key={item.id}
                         className='flex items-center justify-between gap-3 text-sm'
                       >
-                        <a
-                          href={`/api/documents/${item.id}/download`}
-                          className='truncate font-medium text-blue-700 hover:underline'
-                        >
-                          {item.name}
-                        </a>
+                        <div className='min-w-0 flex-1'>
+                          <div className='flex flex-wrap items-center gap-2'>
+                            <span className='truncate font-medium text-slate-800'>
+                              {item.name}
+                            </span>
+                            <span className='rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold uppercase text-slate-500'>
+                              {item.status}
+                            </span>
+                          </div>
+                          <DocumentActions
+                            documentId={item.id}
+                            status={item.status}
+                            canManage={
+                              activeOrganization.role === 'owner' ||
+                              activeOrganization.role === 'admin'
+                            }
+                          />
+                        </div>
                         <span className='shrink-0 text-xs text-slate-400'>
                           {item.size.toLocaleString()} bytes
                         </span>

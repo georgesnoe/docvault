@@ -1,0 +1,81 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "03daef63-a60e-400c-9efa-ed6b06120fda",
+  "prevIds": [
+    "3011c6cf-f6f7-4370-8d73-7ab81947bcf8"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "document_version",
+        "name"
+      ],
+      "writes": [
+        "s|col|public.document_version.name",
+        "n|col|public.document_version.name",
+        "e|col|public.document_version.name"
+      ],
+      "reads": [
+        "n|tbl|public.document_version",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "document_version",
+        "mime_type"
+      ],
+      "writes": [
+        "s|col|public.document_version.mime_type",
+        "n|col|public.document_version.mime_type",
+        "e|col|public.document_version.mime_type"
+      ],
+      "reads": [
+        "n|tbl|public.document_version",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "document_version",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "document_version",
+        "name": "mime_type",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

@@ -1,12 +1,14 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { mkdir, writeFile } from 'node:fs/promises';
-import path from 'node:path';
 import { NextResponse } from 'next/server';
 import { and, desc, eq } from 'drizzle-orm';
 import { getCurrentSession } from '@/utils/auth/session';
 import { db } from '@/utils/db/config';
-import { document, folder } from '@/utils/db/schema';
-import { env } from '@/utils/env';
+import { document, documentVersion, folder } from '@/utils/db/schema';
+import {
+  uploadObject,
+  removeObject,
+  SUPPORTED_DOCUMENT_MIME_TYPES,
+} from '@/utils/storage';
 import { getOrganizationMembership } from '@/utils/organizations/access';
 import { recordAuditLog } from '@/utils/audit';
 
@@ -95,6 +97,16 @@ export async function POST(request: Request, { params }: RouteContext) {
     );
   }
 
+  const mimeType = file.type || 'application/octet-stream';
+  if (!SUPPORTED_DOCUMENT_MIME_TYPES.has(mimeType)) {
+    return NextResponse.json(
+      {
+        error: 'Unsupported file type. Allowed: PDF, JPEG, PNG, WebP and CSV.',
+      },
+      { status: 415 },
+    );
+  }
+
   if (folderId) {
     const [targetFolder] = await db
       .select({ id: folder.id })
@@ -109,34 +121,37 @@ export async function POST(request: Request, { params }: RouteContext) {
 
   const id = randomUUID();
   const storageKey = `${organizationId}/${id}`;
-  const bytes = Buffer.from(await file.arrayBuffer());
+  const bytes = new Uint8Array(await file.arrayBuffer());
   const checksum = createHash('sha256').update(bytes).digest('hex');
-  const root = path.resolve(env.storageDir());
-  const destination = path.resolve(root, storageKey);
-  if (!destination.startsWith(root + path.sep))
-    return NextResponse.json(
-      { error: 'Invalid storage path.' },
-      { status: 400 },
-    );
 
-  await mkdir(path.dirname(destination), { recursive: true });
-  await writeFile(destination, bytes, { flag: 'wx' });
-
+  await uploadObject(storageKey, bytes, mimeType);
   try {
-    await db.insert(document).values({
-      id,
-      organizationId,
-      folderId,
-      name: file.name.slice(0, 255),
-      mimeType: file.type || 'application/octet-stream',
-      size: bytes.byteLength,
-      storageKey,
-      checksum,
-      uploadedById: session.user.id,
+    await db.transaction(async (tx) => {
+      await tx.insert(document).values({
+        id,
+        organizationId,
+        folderId,
+        name: file.name.slice(0, 255),
+        mimeType,
+        size: bytes.byteLength,
+        storageKey,
+        checksum,
+        uploadedById: session.user.id,
+      });
+      await tx.insert(documentVersion).values({
+        id: randomUUID(),
+        documentId: id,
+        version: 1,
+        name: file.name.slice(0, 255),
+        mimeType,
+        storageKey,
+        size: bytes.byteLength,
+        checksum,
+        createdById: session.user.id,
+      });
     });
   } catch (error) {
-    const { unlink } = await import('node:fs/promises');
-    await unlink(destination).catch(() => undefined);
+    await removeObject(storageKey).catch(() => undefined);
     throw error;
   }
 
@@ -146,7 +161,7 @@ export async function POST(request: Request, { params }: RouteContext) {
     action: 'document.uploaded',
     resourceType: 'document',
     resourceId: id,
-    metadata: { name: file.name, size: bytes.byteLength, mimeType: file.type },
+    metadata: { name: file.name, size: bytes.byteLength, mimeType },
   });
 
   return NextResponse.json(
@@ -154,7 +169,7 @@ export async function POST(request: Request, { params }: RouteContext) {
       document: {
         id,
         name: file.name,
-        mimeType: file.type,
+        mimeType,
         size: bytes.byteLength,
         folderId,
         checksum,
