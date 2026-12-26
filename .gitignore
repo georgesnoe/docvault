@@ -1,10 +1,20 @@
-# Dependencies
+# Dependencies and build outputs
 node_modules/
+.next/
+.expo/
+dist/
+build/
+coverage/
 
 # Environment variables
 .env
 .env.*
 !.env.example
 
-# Logs
+# Local data and logs
+.data/
 *.log
+
+# Native generated projects
+apps/mobile/android/
+apps/mobile/ios/

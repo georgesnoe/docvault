@@ -1,69 +1,123 @@
-import Image from 'next/image';
+import Link from 'next/link';
+
+const features = [
+  {
+    title: 'Organized workspaces',
+    description: 'Keep company files structured by organization and folder.',
+  },
+  {
+    title: 'Controlled access',
+    description: 'Build around explicit membership and role-based permissions.',
+  },
+  {
+    title: 'Document history',
+    description: 'Keep document metadata and version history in one place.',
+  },
+];
 
 export default function Home() {
   return (
-    <div className='flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black'>
-      <main className='flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start'>
-        <Image
-          className='dark:invert h-5 w-25'
-          src='/next.svg'
-          alt='Next.js logo'
-          width={100}
-          height={20}
-          preload
-        />
-        <div className='flex flex-col items-center gap-6 text-center sm:items-start sm:text-left'>
-          <h1 className='max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50'>
-            To get started, edit the{' '}
-            <code className='rounded bg-black/6 px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/8'>
-              page.tsx
-            </code>{' '}
-            file.
+    <main className='min-h-screen bg-[#f7f8fc] text-slate-900'>
+      <nav className='mx-auto flex max-w-7xl items-center justify-between px-6 py-6'>
+        <Link
+          href='/'
+          className='text-xl font-bold tracking-tight'
+        >
+          DocVault
+        </Link>
+        <div className='flex items-center gap-3'>
+          <Link
+            href='/login'
+            className='rounded-lg px-4 py-2 text-sm font-medium hover:bg-slate-100'
+          >
+            Sign in
+          </Link>
+          <Link
+            href='/sign-up'
+            className='rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700'
+          >
+            Create account
+          </Link>
+        </div>
+      </nav>
+      <section className='mx-auto grid max-w-7xl gap-12 px-6 pb-24 pt-20 md:grid-cols-[1.1fr_0.9fr] md:items-center'>
+        <div>
+          <p className='mb-5 inline-flex rounded-full bg-blue-50 px-3 py-1 text-sm font-semibold text-blue-700'>
+            Enterprise document management
+          </p>
+          <h1 className='max-w-3xl text-5xl font-bold leading-tight tracking-tight md:text-6xl'>
+            Your documents. Organized, protected, accessible.
           </h1>
-          <p className='max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400'>
-            Looking for a starting point or more instructions? Head over to{' '}
-            <a
-              href='https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app'
-              className='font-medium text-zinc-950 dark:text-zinc-50'
+          <p className='mt-6 max-w-xl text-lg leading-8 text-slate-600'>
+            A shared home for your organization’s files, with clear structure,
+            controlled access and document history.
+          </p>
+          <div className='mt-9 flex flex-wrap gap-3'>
+            <Link
+              href='/sign-up'
+              className='rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white shadow-sm hover:bg-blue-700'
             >
-              Templates
-            </a>{' '}
-            or the{' '}
-            <a
-              href='https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app'
-              className='font-medium text-zinc-950 dark:text-zinc-50'
+              Get started
+            </Link>
+            <Link
+              href='/login'
+              className='rounded-xl border border-slate-300 bg-white px-6 py-3 font-semibold hover:bg-slate-50'
             >
-              Learning
-            </a>{' '}
-            center.
+              Sign in
+            </Link>
+          </div>
+        </div>
+        <div className='rounded-3xl border border-slate-200 bg-white p-5 shadow-xl shadow-slate-200/60'>
+          <div className='flex items-center justify-between border-b border-slate-100 pb-4'>
+            <div>
+              <p className='text-sm font-semibold'>Workspace overview</p>
+              <p className='text-xs text-slate-500'>
+                A clearer view of company files
+              </p>
+            </div>
+            <span className='rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700'>
+              Private
+            </span>
+          </div>
+          <div className='mt-5 space-y-3'>
+            {['Company', 'Finance', 'Human resources', 'Operations'].map(
+              (name, index) => (
+                <div
+                  key={name}
+                  className='flex items-center gap-3 rounded-xl bg-slate-50 p-4'
+                >
+                  <div className='flex h-10 w-10 items-center justify-center rounded-lg bg-blue-100 text-blue-700'>
+                    ▰
+                  </div>
+                  <div className='flex-1'>
+                    <p className='font-medium'>{name}</p>
+                    <p className='text-xs text-slate-500'>
+                      {[24, 18, 12, 31][index]} documents
+                    </p>
+                  </div>
+                  <span className='text-slate-400'>›</span>
+                </div>
+              ),
+            )}
+          </div>
+          <p className='mt-4 text-center text-xs text-slate-400'>
+            Illustrative workspace preview
           </p>
         </div>
-        <div className='flex flex-col gap-4 text-base font-medium sm:flex-row'>
-          <a
-            className='flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-39.5'
-            href='https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app'
-            target='_blank'
-            rel='noopener noreferrer'
+      </section>
+      <section className='mx-auto grid max-w-7xl gap-5 px-6 pb-24 md:grid-cols-3'>
+        {features.map((feature) => (
+          <article
+            key={feature.title}
+            className='rounded-2xl border border-slate-200 bg-white p-6'
           >
-            <Image
-              className='dark:invert h-3.5 w-4'
-              src='/vercel.svg'
-              alt='Vercel logomark'
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className='flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/8 px-5 transition-colors hover:border-transparent hover:bg-black/4 dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-39.5'
-            href='https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app'
-            target='_blank'
-            rel='noopener noreferrer'
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+            <h2 className='font-semibold'>{feature.title}</h2>
+            <p className='mt-2 text-sm leading-6 text-slate-600'>
+              {feature.description}
+            </p>
+          </article>
+        ))}
+      </section>
+    </main>
   );
 }

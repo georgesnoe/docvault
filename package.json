@@ -1,14 +1,14 @@
 {
   "name": "docvault",
-  "description": "An entreprise file management app",
+  "description": "Enterprise document management platform",
   "private": true,
   "type": "module",
   "keywords": [
     "docvault",
     "enterprise",
+    "document",
     "file",
-    "management",
-    "app"
+    "management"
   ],
   "homepage": "https://github.com/georgesnoe/docvault#readme",
   "bugs": {
@@ -19,7 +19,6 @@
     "url": "git+https://github.com/georgesnoe/docvault.git"
   },
   "license": "MIT",
-  "author": "Kossi Georges-Noé AHOMBO",
   "workspaces": [
     "apps/*",
     "packages/*"
@@ -28,16 +27,16 @@
     "dev:web": "bun -F web dev",
     "dev:mobile": "bun -F mobile start",
     "build:web": "bun -F web build",
+    "typecheck": "bun -F web typecheck && bun -F mobile typecheck",
     "db:generate": "bun -F web db:generate",
     "db:migrate": "bun -F web db:migrate",
     "db:push": "bun -F web db:push",
     "db:studio": "bun -F web db:studio",
-    "lint": "eslint .",
+    "lint": "eslint apps/web/src apps/mobile/src packages",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
   "devDependencies": {
-    "@eslint-react/eslint-plugin": "5.30.9",
     "@eslint/js": "10.0.1",
     "@eslint/json": "2.1.2",
     "@types/node": "26.6.12",

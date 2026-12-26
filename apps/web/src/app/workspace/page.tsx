@@ -1,0 +1,151 @@
+import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { desc, eq } from 'drizzle-orm';
+import { getCurrentSession } from '@/utils/auth/session';
+import { db } from '@/utils/db/config';
+import {
+  organizationMember,
+  organization,
+  folder,
+  document,
+} from '@/utils/db/schema';
+import { signOut } from '@/utils/auth/actions';
+import { CreateOrganization } from './create-organization';
+import { WorkspaceActions } from './actions';
+
+export default async function WorkspacePage() {
+  const session = await getCurrentSession();
+  if (!session) redirect('/login');
+
+  const memberships = await db
+    .select({
+      id: organization.id,
+      name: organization.name,
+      role: organizationMember.role,
+    })
+    .from(organizationMember)
+    .innerJoin(
+      organization,
+      eq(organization.id, organizationMember.organizationId),
+    )
+    .where(eq(organizationMember.userId, session.user.id));
+
+  const activeOrganization = memberships[0];
+  const folders = activeOrganization
+    ? await db
+        .select()
+        .from(folder)
+        .where(eq(folder.organizationId, activeOrganization.id))
+        .orderBy(desc(folder.updatedAt))
+        .limit(50)
+    : [];
+  const documents = activeOrganization
+    ? await db
+        .select()
+        .from(document)
+        .where(eq(document.organizationId, activeOrganization.id))
+        .orderBy(desc(document.updatedAt))
+        .limit(50)
+    : [];
+
+  return (
+    <main className='min-h-screen bg-slate-50'>
+      <header className='border-b border-slate-200 bg-white'>
+        <div className='mx-auto flex max-w-7xl items-center justify-between px-6 py-4'>
+          <Link
+            href='/'
+            className='text-lg font-bold'
+          >
+            DocVault
+          </Link>
+          <div className='flex items-center gap-4'>
+            <span className='text-sm text-slate-600'>{session.user.name}</span>
+            <form action={signOut}>
+              <button className='text-sm font-medium text-slate-600 hover:text-slate-900'>
+                Sign out
+              </button>
+            </form>
+          </div>
+        </div>
+      </header>
+      <div className='mx-auto max-w-7xl px-6 py-10'>
+        <div className='flex flex-wrap items-end justify-between gap-4'>
+          <div>
+            <p className='text-sm font-medium text-blue-700'>Workspace</p>
+            <h1 className='mt-1 text-3xl font-bold'>
+              {activeOrganization?.name ?? 'Your workspace'}
+            </h1>
+            <p className='mt-2 text-sm text-slate-500'>
+              Your organization’s documents and folders.
+            </p>
+          </div>
+          {activeOrganization && (
+            <span className='rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold capitalize text-blue-700'>
+              {activeOrganization.role}
+            </span>
+          )}
+        </div>
+        {!activeOrganization ? (
+          <section className='mt-8 rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center'>
+            <h2 className='text-lg font-semibold'>Create your organization</h2>
+            <p className='mt-2 text-sm text-slate-500'>
+              Set up your company workspace to start organizing documents.
+            </p>
+            <CreateOrganization />
+          </section>
+        ) : (
+          <>
+            <WorkspaceActions organizationId={activeOrganization.id} />
+            <div className='mt-6 grid gap-6 md:grid-cols-2'>
+              <section className='rounded-2xl border border-slate-200 bg-white p-6'>
+                <h2 className='font-semibold'>Folders</h2>
+                {folders.length ? (
+                  <ul className='mt-4 space-y-3'>
+                    {folders.map((item) => (
+                      <li
+                        key={item.id}
+                        className='flex items-center gap-3 text-sm'
+                      >
+                        <span className='text-blue-600'>▰</span>
+                        {item.name}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className='mt-4 text-sm text-slate-500'>No folders yet.</p>
+                )}
+              </section>
+              <section className='rounded-2xl border border-slate-200 bg-white p-6'>
+                <h2 className='font-semibold'>Recent documents</h2>
+                {documents.length ? (
+                  <ul className='mt-4 space-y-3'>
+                    {documents.map((item) => (
+                      <li
+                        key={item.id}
+                        className='flex items-center justify-between gap-3 text-sm'
+                      >
+                        <a
+                          href={`/api/documents/${item.id}/download`}
+                          className='truncate font-medium text-blue-700 hover:underline'
+                        >
+                          {item.name}
+                        </a>
+                        <span className='shrink-0 text-xs text-slate-400'>
+                          {item.size.toLocaleString()} bytes
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className='mt-4 text-sm text-slate-500'>
+                    No documents yet.
+                  </p>
+                )}
+              </section>
+            </div>
+          </>
+        )}
+      </div>
+    </main>
+  );
+}

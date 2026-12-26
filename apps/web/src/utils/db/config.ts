@@ -1,6 +1,6 @@
-import { drizzle, createPool } from 'drizzle-orm/postgres';
+import postgres from 'postgres';
+import { drizzle } from 'drizzle-orm/postgres-js';
+import { env } from '../env';
 
-const pool = createPool(process.env.DATABASE_URL!);
-const db = drizzle({ client: pool });
-
-export { db };
+const client = postgres(env.databaseUrl(), { max: 10 });
+export const db = drizzle({ client });
