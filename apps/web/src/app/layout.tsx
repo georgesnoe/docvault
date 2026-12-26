@@ -22,7 +22,14 @@ export default function RootLayout({
       lang='en'
       className={`${figtree.variable} h-full antialiased`}
     >
-      <body className='min-h-full flex flex-col'>{children}</body>
+      <body className='min-h-full flex flex-col'>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try { const saved = localStorage.getItem('docvault-theme'); const dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches; document.documentElement.classList.toggle('dark', dark); } catch {}`,
+          }}
+        />
+        {children}
+      </body>
     </html>
   );
 }

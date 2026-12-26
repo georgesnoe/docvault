@@ -1,54 +1,59 @@
 @import 'tailwindcss';
 @import '@heroui/styles';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   color-scheme: light;
-  --background: #f8fafc;
-  --foreground: #0f172a;
-  --surface: #ffffff;
-  --border: #e2e8f0;
-  --muted: #64748b;
+  --canvas: #f5f7fb;
+  --panel: #ffffff;
+  --panel-soft: #f8fafc;
+  --line: #e7ebf2;
+  --text: #172033;
+  --muted: #738096;
+  --subtle: #9aa5b5;
+  --hover: #f1f5f9;
+  --accent: #365cf5;
+  --accent-soft: #edf1ff;
+  --success: #0f9f73;
+  --danger: #dc4c64;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --background: #020617;
-    --foreground: #f1f5f9;
-    --surface: #0f172a;
-    --border: #334155;
-    --muted: #94a3b8;
-  }
+:root.dark {
+  color-scheme: dark;
+  --canvas: #0b1020;
+  --panel: #121a2b;
+  --panel-soft: #172136;
+  --line: #27334a;
+  --text: #edf2ff;
+  --muted: #a1aec4;
+  --subtle: #8290a8;
+  --hover: #1c2940;
+  --accent: #8298ff;
+  --accent-soft: #202d52;
+  --success: #4bd3a2;
+  --danger: #ff8294;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-background: var(--canvas);
+  --color-foreground: var(--text);
   --font-sans: var(--font-figtree);
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-html,
+html, body { min-height: 100%; }
 body {
-  min-height: 100%;
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--canvas);
+  color: var(--text);
   font-family: var(--font-figtree), sans-serif;
+  transition: background-color 180ms ease, color 180ms ease;
 }
-
-input,
-textarea,
-select {
-  background-color: var(--surface);
-  color: var(--foreground);
-  border-color: var(--border);
+::selection { background: color-mix(in srgb, var(--accent) 24%, transparent); }
+input, textarea {
+  background: var(--panel);
+  color: var(--text);
+  border-color: var(--line);
 }
-
-input::placeholder,
-textarea::placeholder {
-  color: var(--muted);
-  opacity: 1;
-}
+input::placeholder, textarea::placeholder { color: var(--subtle); opacity: 1; }
+button, a { -webkit-tap-highlight-color: transparent; }

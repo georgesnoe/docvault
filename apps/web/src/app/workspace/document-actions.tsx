@@ -2,26 +2,11 @@
 
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { Button, Card, Chip } from '@heroui/react';
 
-type Version = {
-  id: string;
-  version: number;
-  name: string;
-  size: number;
-  checksum: string | null;
-  createdAt: string;
-  isCurrent: boolean;
-};
+type Version = { id: string; version: number; name: string; size: number; checksum: string | null; createdAt: string; isCurrent: boolean };
 
-export function DocumentActions({
-  documentId,
-  status,
-  canManage,
-}: {
-  documentId: string;
-  status: 'active' | 'archived' | 'deleted';
-  canManage: boolean;
-}) {
+export function DocumentActions({ documentId, status, canManage }: { documentId: string; status: 'active' | 'archived' | 'deleted'; canManage: boolean }) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -30,239 +15,34 @@ export function DocumentActions({
   const [message, setMessage] = useState('');
 
   async function request(url: string, init?: Parameters<typeof fetch>[1]) {
-    const response = await fetch(url, init);
-    const result = await response.json();
+    const response = await fetch(url, init); const result = await response.json();
     if (!response.ok) throw new Error(result.error ?? 'The action failed.');
     return result;
   }
-
-  async function changeStatus(nextStatus: 'active' | 'archived') {
-    setBusy(true);
-    setMessage('');
-    try {
-      await request(`/api/documents/${documentId}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status: nextStatus }),
-      });
-      router.refresh();
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'The action failed.');
-    } finally {
-      setBusy(false);
-    }
+  async function action(run: () => Promise<void>) {
+    setBusy(true); setMessage('');
+    try { await run(); } catch (error) { setMessage(error instanceof Error ? error.message : 'The action failed.'); }
+    finally { setBusy(false); }
   }
-
-  async function deleteDocument() {
-    if (
-      !window.confirm(
-        'Move this document to Deleted? It can be restored later.',
-      )
-    )
-      return;
-    setBusy(true);
-    setMessage('');
-    try {
-      await request(`/api/documents/${documentId}`, { method: 'DELETE' });
-      router.refresh();
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'The action failed.');
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function restoreDocument() {
-    setBusy(true);
-    setMessage('');
-    try {
-      await request(`/api/documents/${documentId}/restore`, { method: 'POST' });
-      router.refresh();
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'The action failed.');
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function loadVersions() {
-    setBusy(true);
-    setMessage('');
-    try {
-      const result = await request(`/api/documents/${documentId}/versions`);
-      setVersions(result.versions);
-      setShowVersions(true);
-    } catch (error) {
-      setMessage(
-        error instanceof Error ? error.message : 'Could not load versions.',
-      );
-    } finally {
-      setBusy(false);
-    }
-  }
-
+  const changeStatus = (next: 'active' | 'archived') => action(async () => { await request(`/api/documents/${documentId}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: next }) }); router.refresh(); });
+  const deleteDocument = () => action(async () => { if (!window.confirm('Move this document to Deleted? It can be restored later.')) return; await request(`/api/documents/${documentId}`, { method: 'DELETE' }); router.refresh(); });
+  const restoreDocument = () => action(async () => { await request(`/api/documents/${documentId}/restore`, { method: 'POST' }); router.refresh(); });
+  const loadVersions = () => action(async () => { const result = await request(`/api/documents/${documentId}/versions`); setVersions(result.versions); setShowVersions(true); });
   async function uploadVersion(file?: File) {
     if (!file) return;
-    setBusy(true);
-    setMessage('');
-    try {
-      const data = new FormData();
-      data.set('file', file);
-      await request(`/api/documents/${documentId}/versions`, {
-        method: 'POST',
-        body: data,
-      });
-      setMessage('New version uploaded.');
-      router.refresh();
-      if (showVersions) await loadVersions();
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Upload failed.');
-    } finally {
-      setBusy(false);
-      if (inputRef.current) inputRef.current.value = '';
-    }
+    await action(async () => { const data = new FormData(); data.set('file', file); await request(`/api/documents/${documentId}/versions`, { method: 'POST', body: data }); setMessage('New version uploaded.'); router.refresh(); if (showVersions) { const result = await request(`/api/documents/${documentId}/versions`); setVersions(result.versions); } });
+    if (inputRef.current) inputRef.current.value = '';
   }
-
-  async function restoreVersion(versionId: string) {
-    if (!window.confirm('Restore this version as the current document?'))
-      return;
-    setBusy(true);
-    setMessage('');
-    try {
-      await request(
-        `/api/documents/${documentId}/versions/${versionId}/restore`,
-        { method: 'POST' },
-      );
-      setMessage('Version restored.');
-      await loadVersions();
-      router.refresh();
-    } catch (error) {
-      setMessage(
-        error instanceof Error ? error.message : 'Could not restore version.',
-      );
-    } finally {
-      setBusy(false);
-    }
-  }
+  const restoreVersion = (versionId: string) => action(async () => { if (!window.confirm('Restore this version as the current document?')) return; await request(`/api/documents/${documentId}/versions/${versionId}/restore`, { method: 'POST' }); const result = await request(`/api/documents/${documentId}/versions`); setVersions(result.versions); router.refresh(); });
 
   return (
-    <div className='mt-2 flex flex-wrap items-center gap-2'>
-      {status === 'active' && (
-        <a
-          href={`/api/documents/${documentId}/download`}
-          className='text-xs font-semibold text-blue-700 dark:text-blue-400 hover:underline'
-        >
-          Download
-        </a>
-      )}
-      {canManage && status !== 'deleted' && (
-        <>
-          <button
-            disabled={busy}
-            onClick={() =>
-              void changeStatus(status === 'archived' ? 'active' : 'archived')
-            }
-            className='text-xs text-slate-600 dark:text-slate-300 underline disabled:opacity-50'
-          >
-            {status === 'archived' ? 'Unarchive' : 'Archive'}
-          </button>
-          <button
-            disabled={busy}
-            onClick={() => void deleteDocument()}
-            className='text-xs text-red-600 dark:text-red-400 underline disabled:opacity-50'
-          >
-            Delete
-          </button>
-        </>
-      )}
-      {canManage && status === 'deleted' && (
-        <button
-          disabled={busy}
-          onClick={() => void restoreDocument()}
-          className='text-xs font-semibold text-blue-700 dark:text-blue-400 underline disabled:opacity-50'
-        >
-          Restore
-        </button>
-      )}
-      {canManage && status === 'active' && (
-        <>
-          <button
-            disabled={busy}
-            onClick={() => void loadVersions()}
-            className='text-xs text-slate-600 dark:text-slate-300 underline disabled:opacity-50'
-          >
-            Version history
-          </button>
-          <button
-            disabled={busy}
-            onClick={() => inputRef.current?.click()}
-            className='text-xs text-slate-600 dark:text-slate-300 underline disabled:opacity-50'
-          >
-            Upload new version
-          </button>
-          <input
-            ref={inputRef}
-            type='file'
-            accept='.pdf,.jpg,.jpeg,.png,.webp,.csv'
-            className='hidden'
-            disabled={busy}
-            onChange={(event) => void uploadVersion(event.target.files?.[0])}
-          />
-        </>
-      )}
-      {message && (
-        <span
-          role='status'
-          className='w-full text-xs text-slate-500 dark:text-slate-400'
-        >
-          {message}
-        </span>
-      )}
-      {showVersions && (
-        <div className='w-full rounded-lg bg-slate-50 dark:bg-slate-950 p-3'>
-          <div className='flex items-center justify-between'>
-            <p className='text-xs font-semibold text-slate-700 dark:text-slate-200'>
-              Version history
-            </p>
-            <button
-              onClick={() => setShowVersions(false)}
-              className='text-xs text-slate-500 dark:text-slate-400 underline'
-            >
-              Close
-            </button>
-          </div>
-          {versions.length ? (
-            <ul className='mt-2 space-y-2'>
-              {versions.map((version) => (
-                <li
-                  key={version.id}
-                  className='flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-300'
-                >
-                  <span>
-                    v{version.version} - {version.name} �{' '}
-                    {version.size.toLocaleString()} bytes �{' '}
-                    {new Date(version.createdAt).toLocaleString()}{' '}
-                    {version.isCurrent ? '(current)' : ''}
-                  </span>
-                  {canManage && !version.isCurrent && (
-                    <button
-                      disabled={busy}
-                      onClick={() => void restoreVersion(version.id)}
-                      className='font-semibold text-blue-700 dark:text-blue-400 underline'
-                    >
-                      Restore
-                    </button>
-                  )}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className='mt-2 text-xs text-slate-500 dark:text-slate-400'>
-              No versions found.
-            </p>
-          )}
-        </div>
-      )}
+    <div className="flex flex-wrap items-center gap-1.5">
+      {status === 'active' && <a className="button button--tertiary button--sm" href={`/api/documents/${documentId}/download`}>Download</a>}
+      {canManage && status !== 'deleted' && <><Button size="sm" variant="tertiary" isDisabled={busy} onPress={() => void changeStatus(status === 'archived' ? 'active' : 'archived')}>{status === 'archived' ? 'Unarchive' : 'Archive'}</Button><Button size="sm" variant="tertiary" isDisabled={busy} onPress={() => void deleteDocument()}>Delete</Button></>}
+      {canManage && status === 'deleted' && <Button size="sm" variant="secondary" isDisabled={busy} onPress={() => void restoreDocument()}>Restore</Button>}
+      {canManage && status === 'active' && <><Button size="sm" variant="tertiary" isDisabled={busy} onPress={() => void loadVersions()}>Versions</Button><Button size="sm" variant="tertiary" isDisabled={busy} onPress={() => inputRef.current?.click()}>New version</Button><input ref={inputRef} type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.csv" className="hidden" disabled={busy} onChange={(event) => void uploadVersion(event.target.files?.[0])}/></>}
+      {message && <p role="status" className="w-full text-xs text-muted">{message}</p>}
+      {showVersions && <Card className="mt-2 w-full border border-separator bg-surface-secondary"><Card.Header className="flex-row items-center justify-between"><Card.Title className="text-sm">Version history</Card.Title><Button size="sm" variant="tertiary" onPress={() => setShowVersions(false)}>Close</Button></Card.Header><Card.Content className="grid gap-2">{versions.length ? versions.map((version) => <div key={version.id} className="flex flex-wrap items-center justify-between gap-2 text-xs"><span>v{version.version} · {version.name} · {version.size.toLocaleString()} bytes · {new Date(version.createdAt).toLocaleString()} {version.isCurrent && <Chip size="sm" color="success" variant="soft">Current</Chip>}</span>{canManage && !version.isCurrent && <Button size="sm" variant="secondary" isDisabled={busy} onPress={() => void restoreVersion(version.id)}>Restore</Button>}</div>) : <p className="text-xs text-muted">No versions found.</p>}</Card.Content></Card>}
     </div>
   );
 }

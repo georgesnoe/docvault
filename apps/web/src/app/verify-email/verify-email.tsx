@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { Button, Card, Chip } from '@heroui/react';
+import { Brand } from '@/components/brand';
 import { authClient } from '@/utils/auth/client';
 
 export function VerifyEmail({
@@ -44,53 +46,63 @@ export function VerifyEmail({
   }
 
   return (
-    <main className='flex min-h-screen items-center justify-center bg-slate-50 dark:bg-slate-950 px-5 py-12'>
-      <section className='w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 shadow-sm'>
-        <Link
-          href='/'
-          className='text-xl font-bold'
-        >
-          DocVault
-        </Link>
-        <h1 className='mt-8 text-2xl font-bold'>Verify your email</h1>
-        <p className='mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300'>
-          We sent a verification link to{' '}
-          <strong>{email || 'your email address'}</strong>. Open it to activate
-          your account before signing in.
-        </p>
-        <button
-          onClick={resend}
-          disabled={busy || !email}
-          className='mt-6 w-full rounded-lg bg-blue-600 px-4 py-3 font-semibold text-white disabled:opacity-60'
-        >
-          {busy ? 'Sending…' : 'Resend verification email'}
-        </button>
-        {message && (
-          <p
-            role='status'
-            className='mt-4 text-sm text-green-700 dark:text-green-400'
-          >
-            {message}
-          </p>
-        )}
-        {error && (
-          <p
-            role='alert'
-            className='mt-4 text-sm text-red-600 dark:text-red-400'
-          >
-            {error}
-          </p>
-        )}
-        <p className='mt-6 text-center text-sm text-slate-500 dark:text-slate-400'>
-          Already verified?{' '}
-          <Link
-            className='font-semibold text-blue-700 dark:text-blue-400'
-            href='/login'
-          >
-            Sign in
-          </Link>
-        </p>
-      </section>
+    <main className='flex min-h-screen items-center justify-center bg-background px-5 py-12 text-foreground'>
+      <div className='w-full max-w-md'>
+        <div className='mb-8 flex justify-center'>
+          <Brand />
+        </div>
+        <Card className='border border-separator bg-surface shadow-xl shadow-black/5'>
+          <Card.Header className='gap-2 px-7 pt-8'>
+            <Card.Title className='text-2xl'>Verify your email</Card.Title>
+            <Card.Description>
+              One last step before your workspace is ready.
+            </Card.Description>
+          </Card.Header>
+          <Card.Content className='px-7 pb-8'>
+            <p className='text-sm leading-6 text-muted'>
+              We sent a verification link to{' '}
+              <strong className='text-foreground'>
+                {email || 'your email address'}
+              </strong>
+              . Open it to activate your account before signing in.
+            </p>
+            <Button
+              fullWidth
+              className='mt-6'
+              onPress={() => void resend()}
+              isDisabled={busy || !email}
+            >
+              {busy ? 'Sending…' : 'Resend verification email'}
+            </Button>
+            {message && (
+              <Chip
+                color='success'
+                variant='soft'
+                className='mt-4'
+              >
+                {message}
+              </Chip>
+            )}
+            {error && (
+              <p
+                role='alert'
+                className='mt-4 text-sm text-danger'
+              >
+                {error}
+              </p>
+            )}
+            <p className='mt-6 text-center text-sm text-muted'>
+              Already verified?{' '}
+              <Link
+                className='font-semibold text-accent hover:underline'
+                href='/login'
+              >
+                Sign in
+              </Link>
+            </p>
+          </Card.Content>
+        </Card>
+      </div>
     </main>
   );
 }

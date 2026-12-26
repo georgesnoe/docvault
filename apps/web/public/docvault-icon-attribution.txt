@@ -1,0 +1,3 @@
+DocVault icon asset: https://brandlogos.sgp1.digitaloceanspaces.com/png/arcticons/docvault-400.png
+Source: Arcticons DocVault icon, distributed under CC BY-SA 4.0.
+Attribution/source page: https://superdevpro.com/brands/docvault

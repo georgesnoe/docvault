@@ -15,7 +15,7 @@ import { Typography } from '../../components/typography';
 import { authClient } from '../../utils/auth/client';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const LOGO_SOURCE = require('../../../assets/images/icon.png');
+const LOGO_SOURCE = require('../../../assets/images/docvault-icon.png');
 
 export default function SignUpScreen() {
   const router = useRouter();
@@ -81,12 +81,12 @@ export default function SignUpScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View className='relative flex-1'>
-          <View className='h-77.5 w-full items-center justify-center bg-[#2563EB] px-6 pt-12 pb-16'>
-            <View className='mb-4 h-16 w-16 items-center justify-center rounded-2xl bg-white/15'>
+          <View className='h-77.5 w-full items-center justify-center bg-[#172554] px-6 pt-12 pb-16'>
+            <View className='mb-5 h-16 w-16 items-center justify-center'>
               <Image
                 source={LOGO_SOURCE}
                 contentFit='contain'
-                className='h-12 w-12 rounded-xl'
+                className='h-16 w-16 dark:invert'
                 accessibilityLabel='DocVault Logo'
                 alt='DocVault Logo'
               />
