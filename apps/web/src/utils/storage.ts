@@ -41,7 +41,13 @@ export async function downloadObject(key: string): Promise<Uint8Array> {
   return new Uint8Array(await data.arrayBuffer());
 }
 
-export async function removeObject(key: string): Promise<void> {
-  const { error } = await getSupabase().storage.from(bucket).remove([key]);
+export async function removeObjects(keys: string[]): Promise<void> {
+  const uniqueKeys = [...new Set(keys.filter(Boolean))];
+  if (uniqueKeys.length === 0) return;
+  const { error } = await getSupabase().storage.from(bucket).remove(uniqueKeys);
   if (error) throw new Error(`Object storage removal failed: ${error.message}`);
+}
+
+export async function removeObject(key: string): Promise<void> {
+  await removeObjects([key]);
 }

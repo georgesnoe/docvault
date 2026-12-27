@@ -29,6 +29,27 @@ export async function GET(_request: Request, { params }: RouteContext) {
     );
   }
 
+  const url = new URL(_request.url);
+  const requestedStatus = url.searchParams.get('status') ?? 'active';
+  const allowedStatuses = ['active', 'archived', 'deleted'] as const;
+  if (
+    requestedStatus !== 'all' &&
+    !allowedStatuses.includes(
+      requestedStatus as (typeof allowedStatuses)[number],
+    )
+  ) {
+    return NextResponse.json(
+      { error: 'Invalid document status filter.' },
+      { status: 400 },
+    );
+  }
+  const parsedLimit = Number(url.searchParams.get('limit') ?? 50);
+  const parsedOffset = Number(url.searchParams.get('offset') ?? 0);
+  const limit = Number.isInteger(parsedLimit)
+    ? Math.min(Math.max(parsedLimit, 1), 100)
+    : 50;
+  const offset = Number.isInteger(parsedOffset) ? Math.max(parsedOffset, 0) : 0;
+
   const rows = await db
     .select({
       id: document.id,
@@ -42,13 +63,19 @@ export async function GET(_request: Request, { params }: RouteContext) {
     })
     .from(document)
     .where(
-      and(
-        eq(document.organizationId, organizationId),
-        eq(document.status, 'active'),
-      ),
+      requestedStatus === 'all'
+        ? eq(document.organizationId, organizationId)
+        : and(
+            eq(document.organizationId, organizationId),
+            eq(
+              document.status,
+              requestedStatus as (typeof allowedStatuses)[number],
+            ),
+          ),
     )
     .orderBy(desc(document.updatedAt))
-    .limit(100);
+    .limit(limit)
+    .offset(offset);
 
   return NextResponse.json({ documents: rows });
 }
