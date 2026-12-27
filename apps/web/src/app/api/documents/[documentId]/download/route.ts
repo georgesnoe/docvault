@@ -32,6 +32,10 @@ export async function GET(_request: Request, { params }: RouteContext) {
       { status: 404 },
     );
   }
+  const disposition =
+    new URL(_request.url).searchParams.get('disposition') === 'inline'
+      ? 'inline'
+      : 'attachment';
   await recordAuditLog({
     actorId: session.user.id,
     organizationId: record.organizationId,
@@ -44,7 +48,7 @@ export async function GET(_request: Request, { params }: RouteContext) {
     headers: {
       'Content-Type': record.mimeType ?? 'application/octet-stream',
       'Content-Length': String(bytes.byteLength),
-      'Content-Disposition': `attachment; filename="${safeName}"; filename*=UTF-8''${encodeURIComponent(record.name)}`,
+      'Content-Disposition': `${disposition}; filename="${safeName}"; filename*=UTF-8''${encodeURIComponent(record.name)}`,
       'Cache-Control': 'private, no-store',
       'X-Content-Type-Options': 'nosniff',
     },

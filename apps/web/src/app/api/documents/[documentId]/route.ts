@@ -1,90 +1,98 @@
 import { NextResponse } from 'next/server';
-import { eq } from 'drizzle-orm';
+import { desc, eq } from 'drizzle-orm';
 import { getCurrentSession } from '@/utils/auth/session';
 import { db } from '@/utils/db/config';
-import { document } from '@/utils/db/schema';
+import {
+  auditLog,
+  document,
+  documentVersion,
+  folder,
+  organization,
+  user,
+} from '@/utils/db/schema';
 import { getOrganizationMembership } from '@/utils/organizations/access';
-import { recordAuditLog } from '@/utils/audit';
+
 type RouteContext = { params: Promise<{ documentId: string }> };
-async function access(userId: string, documentId: string) {
+
+export async function GET(_request: Request, { params }: RouteContext) {
+  const session = await getCurrentSession();
+  if (!session) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
+  const { documentId } = await params;
   const [record] = await db
-    .select()
+    .select({
+      id: document.id,
+      organizationId: document.organizationId,
+      organizationName: organization.name,
+      folderId: document.folderId,
+      folderName: folder.name,
+      name: document.name,
+      mimeType: document.mimeType,
+      size: document.size,
+      checksum: document.checksum,
+      status: document.status,
+      storageKey: document.storageKey,
+      uploadedById: document.uploadedById,
+      uploaderName: user.name,
+      uploaderEmail: user.email,
+      createdAt: document.createdAt,
+      updatedAt: document.updatedAt,
+    })
     .from(document)
+    .innerJoin(organization, eq(organization.id, document.organizationId))
+    .innerJoin(user, eq(user.id, document.uploadedById))
+    .leftJoin(folder, eq(folder.id, document.folderId))
     .where(eq(document.id, documentId))
     .limit(1);
-  if (!record) return null;
-  const membership = await getOrganizationMembership(
-    userId,
-    record.organizationId,
-  );
-  return membership ? { record, membership } : null;
-}
-export async function PATCH(request: Request, { params }: RouteContext) {
-  const session = await getCurrentSession();
-  if (!session)
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  const { documentId } = await params;
-  const found = await access(session.user.id, documentId);
-  if (!found)
+
+  if (
+    !record ||
+    !(await getOrganizationMembership(session.user.id, record.organizationId))
+  ) {
     return NextResponse.json({ error: 'Document not found' }, { status: 404 });
-  if (found.membership.role !== 'owner' && found.membership.role !== 'admin')
-    return NextResponse.json(
-      { error: 'Insufficient permissions' },
-      { status: 403 },
-    );
-  const body: unknown = await request.json().catch(() => null);
-  const status =
-    typeof body === 'object' && body !== null && 'status' in body
-      ? body.status
-      : null;
-  if (status !== 'active' && status !== 'archived')
-    return NextResponse.json(
-      { error: 'Status must be active or archived.' },
-      { status: 400 },
-    );
-  if (found.record.status === 'deleted')
-    return NextResponse.json(
-      { error: 'Restore the document before changing its status.' },
-      { status: 409 },
-    );
-  await db
-    .update(document)
-    .set({ status, updatedAt: new Date() })
-    .where(eq(document.id, documentId));
-  await recordAuditLog({
-    actorId: session.user.id,
-    organizationId: found.record.organizationId,
-    action: status === 'archived' ? 'document.archived' : 'document.unarchived',
-    resourceType: 'document',
-    resourceId: documentId,
+  }
+
+  const versions = await db
+    .select({
+      id: documentVersion.id,
+      version: documentVersion.version,
+      name: documentVersion.name,
+      mimeType: documentVersion.mimeType,
+      size: documentVersion.size,
+      checksum: documentVersion.checksum,
+      createdAt: documentVersion.createdAt,
+      createdById: documentVersion.createdById,
+      creatorName: user.name,
+      isCurrent: documentVersion.storageKey,
+    })
+    .from(documentVersion)
+    .innerJoin(user, eq(user.id, documentVersion.createdById))
+    .where(eq(documentVersion.documentId, documentId))
+    .orderBy(desc(documentVersion.version));
+
+  const activity = await db
+    .select({
+      id: auditLog.id,
+      action: auditLog.action,
+      metadata: auditLog.metadata,
+      createdAt: auditLog.createdAt,
+      actorName: user.name,
+    })
+    .from(auditLog)
+    .leftJoin(user, eq(user.id, auditLog.actorId))
+    .where(eq(auditLog.resourceId, documentId))
+    .orderBy(desc(auditLog.createdAt))
+    .limit(30);
+
+  const { storageKey, ...safeRecord } = record;
+  return NextResponse.json({
+    document: safeRecord,
+    versions: versions.map(({ isCurrent, ...version }) => ({
+      ...version,
+      isCurrent: isCurrent === storageKey,
+    })),
+    activity,
   });
-  return NextResponse.json({ success: true, status });
-}
-export async function DELETE(_request: Request, { params }: RouteContext) {
-  const session = await getCurrentSession();
-  if (!session)
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  const { documentId } = await params;
-  const found = await access(session.user.id, documentId);
-  if (!found)
-    return NextResponse.json({ error: 'Document not found' }, { status: 404 });
-  if (found.membership.role !== 'owner' && found.membership.role !== 'admin')
-    return NextResponse.json(
-      { error: 'Insufficient permissions' },
-      { status: 403 },
-    );
-  if (found.record.status === 'deleted')
-    return NextResponse.json({ success: true });
-  await db
-    .update(document)
-    .set({ status: 'deleted', updatedAt: new Date() })
-    .where(eq(document.id, documentId));
-  await recordAuditLog({
-    actorId: session.user.id,
-    organizationId: found.record.organizationId,
-    action: 'document.deleted',
-    resourceType: 'document',
-    resourceId: documentId,
-  });
-  return NextResponse.json({ success: true, status: 'deleted' });
 }

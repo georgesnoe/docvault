@@ -162,7 +162,9 @@ export default async function WorkspacePage() {
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton render={<a href='#documents' />}>
+                <SidebarMenuButton
+                  render={<Link href='/workspace/documents' />}
+                >
                   <IconFileText />
                   <span>Documents</span>
                   <span className='ml-auto text-xs text-muted-foreground'>
@@ -171,7 +173,9 @@ export default async function WorkspacePage() {
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton render={<a href='#folders' />}>
+                <SidebarMenuButton
+                  render={<Link href='/workspace/documents' />}
+                >
                   <IconFolder />
                   <span>Folders</span>
                   <span className='ml-auto text-xs text-muted-foreground'>
@@ -188,7 +192,9 @@ export default async function WorkspacePage() {
                 </SidebarMenuItem>
               )}
               <SidebarMenuItem>
-                <SidebarMenuButton render={<a href='#archive' />}>
+                <SidebarMenuButton
+                  render={<Link href='/workspace/documents?status=archived' />}
+                >
                   <IconArchive />
                   <span>Archive</span>
                   <span className='ml-auto text-xs text-muted-foreground'>
@@ -197,7 +203,9 @@ export default async function WorkspacePage() {
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton render={<a href='#trash' />}>
+                <SidebarMenuButton
+                  render={<Link href='/workspace/documents?status=deleted' />}
+                >
                   <IconTrash />
                   <span>Trash</span>
                   <span className='ml-auto text-xs text-muted-foreground'>
@@ -408,7 +416,12 @@ export default async function WorkspacePage() {
                 >
                   <CardHeader className='flex-row items-center justify-between'>
                     <div>
-                      <CardTitle>Recent documents</CardTitle>
+                      <Link
+                        href='/workspace/documents'
+                        className='font-semibold leading-none tracking-tight hover:underline'
+                      >
+                        Recent documents
+                      </Link>
                       <CardDescription>
                         Your latest files and updates
                       </CardDescription>

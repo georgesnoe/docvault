@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { NextResponse } from 'next/server';
-import { and, desc, eq } from 'drizzle-orm';
+import { and, asc, count, desc, eq, ilike, isNull, or } from 'drizzle-orm';
 import { getCurrentSession } from '@/utils/auth/session';
 import { db } from '@/utils/db/config';
 import { document, documentVersion, folder } from '@/utils/db/schema';
@@ -43,13 +43,57 @@ export async function GET(_request: Request, { params }: RouteContext) {
       { status: 400 },
     );
   }
-  const parsedLimit = Number(url.searchParams.get('limit') ?? 50);
+  const search = (url.searchParams.get('q') ?? '').trim().slice(0, 200);
+  const folderFilter = url.searchParams.get('folderId');
+  const sortField = url.searchParams.get('sort') ?? 'updatedAt';
+  const sortDirection =
+    url.searchParams.get('direction') === 'asc' ? 'asc' : 'desc';
+  const sortColumn =
+    sortField === 'name'
+      ? document.name
+      : sortField === 'size'
+        ? document.size
+        : sortField === 'createdAt'
+          ? document.createdAt
+          : document.updatedAt;
+  const parsedLimit = Number(url.searchParams.get('limit') ?? 25);
   const parsedOffset = Number(url.searchParams.get('offset') ?? 0);
   const limit = Number.isInteger(parsedLimit)
     ? Math.min(Math.max(parsedLimit, 1), 100)
     : 50;
   const offset = Number.isInteger(parsedOffset) ? Math.max(parsedOffset, 0) : 0;
 
+  const filters = [
+    eq(document.organizationId, organizationId),
+    ...(requestedStatus === 'all'
+      ? []
+      : [
+          eq(
+            document.status,
+            requestedStatus as (typeof allowedStatuses)[number],
+          ),
+        ]),
+    ...(folderFilter === null
+      ? []
+      : folderFilter === 'root'
+        ? [isNull(document.folderId)]
+        : folderFilter
+          ? [eq(document.folderId, folderFilter)]
+          : []),
+    ...(search
+      ? [
+          or(
+            ilike(document.name, `%${search}%`),
+            ilike(document.mimeType, `%${search}%`),
+          )!,
+        ]
+      : []),
+  ];
+  const whereClause = and(...filters);
+  const [{ total }] = await db
+    .select({ total: count() })
+    .from(document)
+    .where(whereClause);
   const rows = await db
     .select({
       id: document.id,
@@ -62,22 +106,12 @@ export async function GET(_request: Request, { params }: RouteContext) {
       updatedAt: document.updatedAt,
     })
     .from(document)
-    .where(
-      requestedStatus === 'all'
-        ? eq(document.organizationId, organizationId)
-        : and(
-            eq(document.organizationId, organizationId),
-            eq(
-              document.status,
-              requestedStatus as (typeof allowedStatuses)[number],
-            ),
-          ),
-    )
-    .orderBy(desc(document.updatedAt))
+    .where(whereClause)
+    .orderBy(sortDirection === 'asc' ? asc(sortColumn) : desc(sortColumn))
     .limit(limit)
     .offset(offset);
 
-  return NextResponse.json({ documents: rows });
+  return NextResponse.json({ documents: rows, total, limit, offset });
 }
 
 export async function POST(request: Request, { params }: RouteContext) {
