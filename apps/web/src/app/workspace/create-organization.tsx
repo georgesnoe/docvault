@@ -2,7 +2,9 @@
 
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { Button, Input, Label } from '@heroui/react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 export function CreateOrganization() {
   const router = useRouter();
@@ -21,12 +23,5 @@ export function CreateOrganization() {
     finally { setBusy(false); }
   }
 
-  return (
-    <form onSubmit={submit} className="mx-auto mt-6 grid max-w-sm gap-3 text-left">
-      <Label htmlFor="organization-name">Organization name</Label>
-      <Input id="organization-name" required minLength={2} maxLength={100} value={name} onChange={(event) => setName(event.target.value)} placeholder="Acme Inc." className="w-full" />
-      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
-      <Button type="submit" fullWidth isDisabled={busy}>{busy ? 'Creating…' : 'Create workspace'}</Button>
-    </form>
-  );
+  return <form onSubmit={submit} className="mx-auto mt-6 grid w-full max-w-sm gap-3 text-left"><Label htmlFor="organization-name">Organization name</Label><Input id="organization-name" required minLength={2} maxLength={100} value={name} onChange={(event) => setName(event.target.value)} placeholder="Acme Inc." />{error && <p role="alert" className="text-sm text-destructive">{error}</p>}<Button type="submit" className="w-full" disabled={busy}>{busy ? 'Creating…' : 'Create workspace'}</Button></form>;
 }

@@ -3,8 +3,10 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Button, Card, Chip } from '@heroui/react';
+import { IconUsers } from '@tabler/icons-react';
 import { Brand } from '@/components/brand';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 export function AcceptInvitation({ token }: { token: string }) {
   const router = useRouter();
@@ -12,7 +14,6 @@ export function AcceptInvitation({ token }: { token: string }) {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [needsSignIn, setNeedsSignIn] = useState(false);
-
   async function accept() {
     setBusy(true); setMessage(''); setError(''); setNeedsSignIn(false);
     try {
@@ -23,24 +24,8 @@ export function AcceptInvitation({ token }: { token: string }) {
     } catch { setError('A network error occurred. Please try again.'); }
     finally { setBusy(false); }
   }
-
   const callbackURL = `/invitations/accept?token=${token}`;
   const signInHref = `/login?callbackURL=${encodeURIComponent(callbackURL)}`;
   const signUpHref = `/sign-up?callbackURL=${encodeURIComponent(callbackURL)}`;
-
-  return (
-    <main className="flex min-h-screen items-center justify-center bg-background px-5 py-12 text-foreground">
-      <div className="w-full max-w-md"><div className="mb-8 flex justify-center"><Brand/></div>
-        <Card className="border border-separator bg-surface shadow-xl shadow-black/5">
-          <Card.Header className="gap-2 px-7 pt-8"><Card.Title className="text-2xl">Join an organization</Card.Title><Card.Description>You’ve been invited to collaborate in a DocVault workspace.</Card.Description></Card.Header>
-          <Card.Content className="px-7 pb-8"><p className="text-sm leading-6 text-muted">Accept this invitation using the DocVault account associated with the invited email address. Your email must be verified.</p>
-            <Button fullWidth className="mt-6" onPress={() => void accept()} isDisabled={busy || !token}>{busy ? 'Accepting…' : 'Accept invitation'}</Button>
-            {message && <Chip color="success" variant="soft" className="mt-4">{message}</Chip>}
-            {error && <p role="alert" className="mt-4 text-sm text-danger">{error}</p>}
-            {needsSignIn && <p className="mt-4 text-sm text-muted"><Link className="font-semibold text-accent hover:underline" href={signInHref}>Sign in</Link> with the invited email, or <Link className="font-semibold text-accent hover:underline" href={signUpHref}>create an account</Link> using that address.</p>}
-          </Card.Content>
-        </Card>
-      </div>
-    </main>
-  );
+  return <main className="flex min-h-svh items-center justify-center bg-muted/40 px-4 py-10"><div className="w-full max-w-md"><div className="mb-8 flex justify-center"><Brand/></div><Card><CardHeader><div className="mb-2 flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary"><IconUsers className="size-6"/></div><CardTitle>Join an organization</CardTitle><CardDescription>You’ve been invited to collaborate in a DocVault workspace.</CardDescription></CardHeader><CardContent className="space-y-5"><p className="text-sm leading-6 text-muted-foreground">Accept this invitation using the DocVault account associated with the invited email address. Your email must be verified.</p><Button className="w-full" onClick={() => void accept()} disabled={busy || !token}>{busy ? 'Accepting…' : 'Accept invitation'}</Button>{message && <p role="status" className="text-sm text-green-600 dark:text-green-400">{message}</p>}{error && <p role="alert" className="text-sm text-destructive">{error}</p>}{needsSignIn && <p className="text-sm text-muted-foreground"><Link className="font-medium text-foreground underline-offset-4 hover:underline" href={signInHref}>Sign in</Link> with the invited email, or <Link className="font-medium text-foreground underline-offset-4 hover:underline" href={signUpHref}>create an account</Link> using that address.</p>}</CardContent></Card></div></main>;
 }

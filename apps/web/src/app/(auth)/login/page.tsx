@@ -3,8 +3,12 @@
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { Button, Card, Input, Label } from '@heroui/react';
+import { IconArrowRight, IconShieldCheck } from '@tabler/icons-react';
 import { Brand } from '@/components/brand';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { authClient } from '@/utils/auth/client';
 
 export default function LoginPage() {
@@ -15,9 +19,7 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setError('');
-    setBusy(true);
+    event.preventDefault(); setError(''); setBusy(true);
     try {
       const result = await authClient.signIn.email({ email: email.trim(), password });
       if (result.error) setError(result.error.message ?? 'Unable to sign in.');
@@ -25,40 +27,30 @@ export default function LoginPage() {
         const requested = new URLSearchParams(window.location.search).get('callbackURL');
         router.replace(requested?.startsWith('/') && !requested.startsWith('//') ? requested : '/workspace');
       }
-    } catch {
-      setError('A network error occurred. Please try again.');
-    } finally {
-      setBusy(false);
-    }
+    } catch { setError('A network error occurred. Please try again.'); }
+    finally { setBusy(false); }
   }
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-5 py-12 text-foreground">
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,var(--accent)_0%,transparent_32%)] opacity-[.08]" />
-      <div className="relative w-full max-w-[440px]">
+    <main className="flex min-h-svh items-center justify-center bg-muted/40 px-4 py-10">
+      <div className="w-full max-w-[420px]">
         <div className="mb-8 flex justify-center"><Brand /></div>
-        <Card className="border border-separator bg-surface shadow-xl shadow-black/5">
-          <Card.Header className="gap-2 px-7 pt-8">
-            <Card.Title className="text-2xl font-bold tracking-tight">Welcome back</Card.Title>
-            <Card.Description className="text-sm">Sign in to continue to your secure workspace.</Card.Description>
-          </Card.Header>
-          <Card.Content className="px-7 pb-8">
+        <Card>
+          <CardHeader className="space-y-1">
+            <CardTitle className="text-2xl">Welcome back</CardTitle>
+            <CardDescription>Sign in to continue to your secure workspace.</CardDescription>
+          </CardHeader>
+          <CardContent>
             <form onSubmit={submit} className="grid gap-5">
-              <div className="grid gap-2">
-                <Label htmlFor="email">Email address</Label>
-                <Input id="email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@company.com" required className="w-full" />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="password">Password</Label>
-                <Input id="password" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Your password" required className="w-full" />
-              </div>
-              {error && <p role="alert" className="text-sm text-danger">{error}</p>}
-              <Button type="submit" fullWidth isDisabled={busy} className="mt-1 font-semibold">{busy ? 'Signing in…' : 'Sign in'}</Button>
+              <div className="grid gap-2"><Label htmlFor="email">Email address</Label><Input id="email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@company.com" required /></div>
+              <div className="grid gap-2"><div className="flex items-center justify-between"><Label htmlFor="password">Password</Label></div><Input id="password" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Your password" required /></div>
+              {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+              <Button type="submit" className="w-full" disabled={busy}>{busy ? 'Signing in…' : <>Sign in <IconArrowRight data-icon="inline-end" /></>}</Button>
             </form>
-            <p className="mt-6 text-center text-sm text-muted">New to DocVault? <Link className="font-semibold text-accent underline-offset-4 hover:underline" href="/sign-up">Create an account</Link></p>
-          </Card.Content>
+            <div className="mt-6 border-t pt-5 text-center text-sm text-muted-foreground">New to DocVault? <Link className="font-medium text-foreground underline-offset-4 hover:underline" href="/sign-up">Create an account</Link></div>
+          </CardContent>
         </Card>
-        <p className="mt-6 text-center text-xs text-muted">Your documents stay organized, protected and accessible.</p>
+        <p className="mt-6 flex items-center justify-center gap-2 text-xs text-muted-foreground"><IconShieldCheck className="size-4" /> Your documents stay organized, protected and accessible.</p>
       </div>
     </main>
   );

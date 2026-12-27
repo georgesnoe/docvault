@@ -1,6 +1,7 @@
 'use client';
 
-import { Button } from '@heroui/react';
+import { IconMoon, IconSun } from '@tabler/icons-react';
+import { Button } from '@/components/ui/button';
 
 export function ThemeToggle() {
   function toggle() {
@@ -8,10 +9,5 @@ export function ThemeToggle() {
     document.documentElement.classList.toggle('dark', next);
     localStorage.setItem('docvault-theme', next ? 'dark' : 'light');
   }
-
-  return (
-    <Button isIconOnly variant="secondary" size="md" onPress={toggle} aria-label="Toggle color theme" className="border-default bg-surface text-foreground">
-      <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/></svg>
-    </Button>
-  );
+  return <Button type="button" variant="ghost" size="icon" onClick={toggle} aria-label="Toggle color theme" title="Toggle color theme"><IconMoon className="dark:hidden"/><IconSun className="hidden dark:block"/></Button>;
 }
