@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { desc, eq } from 'drizzle-orm';
+import { and, desc, eq, inArray, or } from 'drizzle-orm';
 import {
   IconArchive,
   IconChartBar,
@@ -21,6 +21,7 @@ import {
   organization,
   folder,
   document,
+  documentShare,
 } from '@/utils/db/schema';
 import { signOut } from '@/utils/auth/actions';
 import { ThemeToggle } from '@/components/theme-toggle';
@@ -99,11 +100,21 @@ export default async function WorkspacePage() {
         .orderBy(desc(folder.updatedAt))
         .limit(50)
     : [];
+  const sharedDocumentIds = activeOrganization && activeOrganization.role !== 'owner' && activeOrganization.role !== 'admin'
+    ? (await db.select({ documentId: documentShare.documentId }).from(documentShare).where(eq(documentShare.userId, session.user.id))).map((share) => share.documentId)
+    : [];
+  const documentVisibility = activeOrganization && activeOrganization.role !== 'owner' && activeOrganization.role !== 'admin'
+    ? or(
+        eq(document.accessLevel, 'organization'),
+        eq(document.uploadedById, session.user.id),
+        ...(sharedDocumentIds.length ? [inArray(document.id, sharedDocumentIds)] : []),
+      )
+    : undefined;
   const documents = activeOrganization
     ? await db
         .select()
         .from(document)
-        .where(eq(document.organizationId, activeOrganization.id))
+        .where(and(eq(document.organizationId, activeOrganization.id), ...(documentVisibility ? [documentVisibility] : [])))
         .orderBy(desc(document.updatedAt))
         .limit(50)
     : [];
@@ -452,9 +463,9 @@ export default async function WorkspacePage() {
                                   <span className='flex size-9 shrink-0 items-center justify-center rounded-md bg-muted'>
                                     <IconFileText className='size-4 text-muted-foreground' />
                                   </span>
-                                  <span className='truncate font-medium'>
+                                  <Link href={`/workspace/documents/${item.id}`} className='truncate font-medium hover:underline'>
                                     {item.name}
-                                  </span>
+                                  </Link>
                                 </div>
                               </TableCell>
                               <TableCell className='whitespace-nowrap text-muted-foreground'>

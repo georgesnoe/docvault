@@ -1,0 +1,467 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "f6577561-35b1-447e-a64b-01fd064fe23f",
+  "prevIds": [
+    "ce7e87a0-2968-4d2a-a2a2-74192b078290"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "document_access_level"
+      ],
+      "writes": [
+        "s|enum|public.document_access_level",
+        "n|enum|public.document_access_level",
+        "e|enum|public.document_access_level",
+        "n|type|public.document_access_level"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "document_share_permission"
+      ],
+      "writes": [
+        "s|enum|public.document_share_permission",
+        "n|enum|public.document_share_permission",
+        "e|enum|public.document_share_permission",
+        "n|type|public.document_share_permission"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "document_share"
+      ],
+      "writes": [
+        "s|tbl|public.document_share",
+        "n|tbl|public.document_share",
+        "e|tbl|public.document_share",
+        "n|rel|public.document_share",
+        "n|type|public.document_share",
+        "n|rel|public.document_share_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.document_share_permission"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "document",
+        "access_level"
+      ],
+      "writes": [
+        "s|col|public.document.access_level",
+        "n|col|public.document.access_level",
+        "e|col|public.document.access_level"
+      ],
+      "reads": [
+        "n|tbl|public.document",
+        "n|sch|public",
+        "n|enum|public.document_access_level"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "document_share",
+        "document_share_document_user_uidx"
+      ],
+      "writes": [
+        "s|idx|public.document_share_document_user_uidx",
+        "n|idx|public.document_share_document_user_uidx",
+        "e|idx|public.document_share_document_user_uidx",
+        "n|rel|public.document_share_document_user_uidx"
+      ],
+      "reads": [
+        "n|tbl|public.document_share",
+        "n|sch|public",
+        "n|col|public.document_share.document_id",
+        "n|col|public.document_share.user_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "document_share",
+        "document_share_user_idx"
+      ],
+      "writes": [
+        "s|idx|public.document_share_user_idx",
+        "n|idx|public.document_share_user_idx",
+        "e|idx|public.document_share_user_idx",
+        "n|rel|public.document_share_user_idx"
+      ],
+      "reads": [
+        "n|tbl|public.document_share",
+        "n|sch|public",
+        "n|col|public.document_share.user_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "document_share"
+      ],
+      "writes": [
+        "s|fk|public.document_share.document_share_document_id_document_id_fkey",
+        "n|fk|public.document_share.document_share_document_id_document_id_fkey",
+        "e|fk|public.document_share.document_share_document_id_document_id_fkey",
+        "n|con|public.document_share.document_share_document_id_document_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.document_share",
+        "n|sch|public",
+        "n|tbl|public.document",
+        "n|sch|public",
+        "n|col|public.document_share.document_id",
+        "n|col|public.document.id",
+        "e|uniqueness|public.document.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "document_share"
+      ],
+      "writes": [
+        "s|fk|public.document_share.document_share_user_id_user_id_fkey",
+        "n|fk|public.document_share.document_share_user_id_user_id_fkey",
+        "e|fk|public.document_share.document_share_user_id_user_id_fkey",
+        "n|con|public.document_share.document_share_user_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.document_share",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.document_share.user_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "document_share"
+      ],
+      "writes": [
+        "s|fk|public.document_share.document_share_shared_by_id_user_id_fkey",
+        "n|fk|public.document_share.document_share_shared_by_id_user_id_fkey",
+        "e|fk|public.document_share.document_share_shared_by_id_user_id_fkey",
+        "n|con|public.document_share.document_share_shared_by_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.document_share",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.document_share.shared_by_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "document_share",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "document_access_level",
+        "values": [
+          "organization",
+          "restricted"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "document_share_permission",
+        "values": [
+          "viewer",
+          "editor"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "document",
+        "name": "access_level",
+        "type": "document_access_level",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'organization'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "document_share",
+        "name": "id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "document_share",
+        "name": "document_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "document_share",
+        "name": "user_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "document_share",
+        "name": "permission",
+        "type": "document_share_permission",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'viewer'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "document_share",
+        "name": "shared_by_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "document_share",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "document_share",
+        "name": "document_share_document_user_uidx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "document_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "document_share",
+        "name": "document_share_user_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "document_share",
+        "name": "document_share_document_id_document_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "document_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "document",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "document_share",
+        "name": "document_share_user_id_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "document_share",
+        "name": "document_share_shared_by_id_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "shared_by_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "document_share",
+        "name": "document_share_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

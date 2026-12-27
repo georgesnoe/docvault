@@ -10,7 +10,7 @@ import {
   organization,
   user,
 } from '@/utils/db/schema';
-import { getOrganizationMembership } from '@/utils/organizations/access';
+import { getDocumentPermission } from '@/utils/documents/access';
 
 type RouteContext = { params: Promise<{ documentId: string }> };
 
@@ -33,6 +33,7 @@ export async function GET(_request: Request, { params }: RouteContext) {
       size: document.size,
       checksum: document.checksum,
       status: document.status,
+      accessLevel: document.accessLevel,
       storageKey: document.storageKey,
       uploadedById: document.uploadedById,
       uploaderName: user.name,
@@ -47,10 +48,8 @@ export async function GET(_request: Request, { params }: RouteContext) {
     .where(eq(document.id, documentId))
     .limit(1);
 
-  if (
-    !record ||
-    !(await getOrganizationMembership(session.user.id, record.organizationId))
-  ) {
+  const access = record ? await getDocumentPermission(session.user.id, record) : null;
+  if (!record || !access) {
     return NextResponse.json({ error: 'Document not found' }, { status: 404 });
   }
 
@@ -89,6 +88,7 @@ export async function GET(_request: Request, { params }: RouteContext) {
   const { storageKey, ...safeRecord } = record;
   return NextResponse.json({
     document: safeRecord,
+    permission: access.permission,
     versions: versions.map(({ isCurrent, ...version }) => ({
       ...version,
       isCurrent: isCurrent === storageKey,

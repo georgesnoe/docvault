@@ -31,6 +31,14 @@ export const documentStatus = pgEnum('document_status', [
   'archived',
   'deleted',
 ]);
+export const documentAccessLevel = pgEnum('document_access_level', [
+  'organization',
+  'restricted',
+]);
+export const documentSharePermission = pgEnum('document_share_permission', [
+  'viewer',
+  'editor',
+]);
 
 export const user = pgTable('user', {
   id: text('id').primaryKey(),
@@ -219,6 +227,7 @@ export const document = pgTable(
     storageKey: text('storage_key').notNull().unique(),
     checksum: text('checksum'),
     status: documentStatus('status').default('active').notNull(),
+    accessLevel: documentAccessLevel('access_level').default('organization').notNull(),
     uploadedById: text('uploaded_by_id')
       .notNull()
       .references(() => user.id, { onDelete: 'restrict' }),
@@ -227,6 +236,30 @@ export const document = pgTable(
   (table) => [
     index('document_org_folder_idx').on(table.organizationId, table.folderId),
     index('document_org_status_idx').on(table.organizationId, table.status),
+  ],
+);
+
+export const documentShare = pgTable(
+  'document_share',
+  {
+    id: text('id').primaryKey(),
+    documentId: text('document_id')
+      .notNull()
+      .references(() => document.id, { onDelete: 'cascade' }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    permission: documentSharePermission('permission').default('viewer').notNull(),
+    sharedById: text('shared_by_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'restrict' }),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex('document_share_document_user_uidx').on(table.documentId, table.userId),
+    index('document_share_user_idx').on(table.userId),
   ],
 );
 

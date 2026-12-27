@@ -1,9 +1,9 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { NextResponse } from 'next/server';
-import { and, asc, count, desc, eq, ilike, isNull, or } from 'drizzle-orm';
+import { and, asc, count, desc, eq, ilike, inArray, isNull, or } from 'drizzle-orm';
 import { getCurrentSession } from '@/utils/auth/session';
 import { db } from '@/utils/db/config';
-import { document, documentVersion, folder } from '@/utils/db/schema';
+import { document, documentShare, documentVersion, folder } from '@/utils/db/schema';
 import {
   uploadObject,
   removeObject,
@@ -22,7 +22,8 @@ export async function GET(_request: Request, { params }: RouteContext) {
   if (!session)
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   const { organizationId } = await params;
-  if (!(await getOrganizationMembership(session.user.id, organizationId))) {
+  const membership = await getOrganizationMembership(session.user.id, organizationId);
+  if (!membership) {
     return NextResponse.json(
       { error: 'Organization not found' },
       { status: 404 },
@@ -63,8 +64,20 @@ export async function GET(_request: Request, { params }: RouteContext) {
     : 50;
   const offset = Number.isInteger(parsedOffset) ? Math.max(parsedOffset, 0) : 0;
 
+  const sharedDocumentIds = membership.role === 'owner' || membership.role === 'admin'
+    ? []
+    : (await db.select({ documentId: documentShare.documentId }).from(documentShare).where(eq(documentShare.userId, session.user.id))).map((share) => share.documentId);
+  const visibilityFilter = membership.role === 'owner' || membership.role === 'admin'
+    ? undefined
+    : or(
+        eq(document.accessLevel, 'organization'),
+        eq(document.uploadedById, session.user.id),
+        ...(sharedDocumentIds.length ? [inArray(document.id, sharedDocumentIds)] : []),
+      );
+
   const filters = [
     eq(document.organizationId, organizationId),
+    ...(visibilityFilter ? [visibilityFilter] : []),
     ...(requestedStatus === 'all'
       ? []
       : [

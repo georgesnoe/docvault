@@ -3,7 +3,7 @@ import { and, eq } from 'drizzle-orm';
 import { getCurrentSession } from '@/utils/auth/session';
 import { db } from '@/utils/db/config';
 import { document, documentVersion } from '@/utils/db/schema';
-import { getOrganizationMembership } from '@/utils/organizations/access';
+import { getDocumentPermission } from '@/utils/documents/access';
 import { recordAuditLog } from '@/utils/audit';
 type RouteContext = {
   params: Promise<{ documentId: string; versionId: string }>;
@@ -18,12 +18,10 @@ export async function POST(_request: Request, { params }: RouteContext) {
     .from(document)
     .where(eq(document.id, documentId))
     .limit(1);
-  const membership = record
-    ? await getOrganizationMembership(session.user.id, record.organizationId)
-    : null;
-  if (!record || !membership)
+  const access = record ? await getDocumentPermission(session.user.id, record) : null;
+  if (!record || !access)
     return NextResponse.json({ error: 'Document not found' }, { status: 404 });
-  if (membership.role !== 'owner' && membership.role !== 'admin')
+  if (access.permission !== 'manager' && access.permission !== 'editor')
     return NextResponse.json(
       { error: 'Insufficient permissions' },
       { status: 403 },

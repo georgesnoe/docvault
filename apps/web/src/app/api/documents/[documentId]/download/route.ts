@@ -5,7 +5,7 @@ import { getCurrentSession } from '@/utils/auth/session';
 import { db } from '@/utils/db/config';
 import { document } from '@/utils/db/schema';
 import { downloadObject } from '@/utils/storage';
-import { getOrganizationMembership } from '@/utils/organizations/access';
+import { getDocumentPermission } from '@/utils/documents/access';
 export const runtime = 'nodejs';
 type RouteContext = { params: Promise<{ documentId: string }> };
 export async function GET(_request: Request, { params }: RouteContext) {
@@ -18,10 +18,7 @@ export async function GET(_request: Request, { params }: RouteContext) {
     .from(document)
     .where(and(eq(document.id, documentId), eq(document.status, 'active')))
     .limit(1);
-  if (
-    !record ||
-    !(await getOrganizationMembership(session.user.id, record.organizationId))
-  )
+  if (!record || !(await getDocumentPermission(session.user.id, record)))
     return NextResponse.json({ error: 'Document not found' }, { status: 404 });
   let bytes: Uint8Array;
   try {

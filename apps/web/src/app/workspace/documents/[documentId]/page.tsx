@@ -5,7 +5,7 @@ import { eq } from 'drizzle-orm';
 import { IconLogout2 } from '@tabler/icons-react';
 import { getCurrentSession } from '@/utils/auth/session';
 import { db } from '@/utils/db/config';
-import { organizationMember, organization } from '@/utils/db/schema';
+import { organizationMember, organization, document } from '@/utils/db/schema';
 import { signOut } from '@/utils/auth/actions';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -28,6 +28,8 @@ export default async function DocumentDetailPage({
     .where(eq(organizationMember.userId, session.user.id));
   const membership = memberships[0];
   if (!membership) redirect('/workspace');
+  const [documentRecord] = await db.select({ uploadedById: document.uploadedById }).from(document).where(eq(document.id, documentId)).limit(1);
+  const canManageDocument = membership.role === 'owner' || membership.role === 'admin' || documentRecord?.uploadedById === session.user.id;
 
   return (
     <div className='min-h-screen bg-background'>
@@ -44,7 +46,7 @@ export default async function DocumentDetailPage({
           <form action={signOut}><Button type='submit' variant='ghost' size='icon' aria-label='Sign out'><IconLogout2 /></Button></form>
         </div>
       </header>
-      <DocumentDetail documentId={documentId} canManage={membership.role === 'owner' || membership.role === 'admin'} />
+      <DocumentDetail documentId={documentId} canManage={canManageDocument} />
     </div>
   );
 }

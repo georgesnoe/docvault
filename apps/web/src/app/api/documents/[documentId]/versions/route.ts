@@ -4,7 +4,7 @@ import { desc, eq, max } from 'drizzle-orm';
 import { getCurrentSession } from '@/utils/auth/session';
 import { db } from '@/utils/db/config';
 import { document, documentVersion } from '@/utils/db/schema';
-import { getOrganizationMembership } from '@/utils/organizations/access';
+import { getDocumentPermission } from '@/utils/documents/access';
 import { recordAuditLog } from '@/utils/audit';
 import {
   uploadObject,
@@ -27,7 +27,7 @@ export async function GET(_request: Request, { params }: RouteContext) {
   if (
     !record ||
     record.status === 'deleted' ||
-    !(await getOrganizationMembership(session.user.id, record.organizationId))
+    !(await getDocumentPermission(session.user.id, record))
   )
     return NextResponse.json({ error: 'Document not found' }, { status: 404 });
   const versions = await db
@@ -52,12 +52,10 @@ export async function POST(request: Request, { params }: RouteContext) {
     .from(document)
     .where(eq(document.id, documentId))
     .limit(1);
-  const membership = record
-    ? await getOrganizationMembership(session.user.id, record.organizationId)
-    : null;
-  if (!record || !membership || record.status !== 'active')
+  const access = record ? await getDocumentPermission(session.user.id, record) : null;
+  if (!record || !access || record.status !== 'active')
     return NextResponse.json({ error: 'Document not found' }, { status: 404 });
-  if (membership.role !== 'owner' && membership.role !== 'admin')
+  if (access.permission !== 'manager' && access.permission !== 'editor')
     return NextResponse.json(
       { error: 'Insufficient permissions' },
       { status: 403 },

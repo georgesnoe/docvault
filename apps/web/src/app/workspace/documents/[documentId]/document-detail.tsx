@@ -24,7 +24,7 @@ type DocumentRecord = {
   id: string; organizationId: string; organizationName: string;
   folderId: string | null; folderName: string | null; name: string;
   mimeType: string | null; size: number; checksum: string | null;
-  status: 'active' | 'archived' | 'deleted'; uploadedById: string;
+  status: 'active' | 'archived' | 'deleted'; accessLevel: 'organization' | 'restricted'; uploadedById: string;
   uploaderName: string; uploaderEmail: string;
   createdAt: string; updatedAt: string;
 };
@@ -37,7 +37,10 @@ type Activity = {
   id: string; action: string; metadata: Record<string, unknown> | null;
   createdAt: string; actorName: string | null;
 };
-type Payload = { document: DocumentRecord; versions: Version[]; activity: Activity[] };
+type ShareMember = { userId: string; name: string; email: string; role: string };
+type Share = { id: string; userId: string; name: string; email: string; permission: 'viewer' | 'editor'; createdAt: string };
+type SharePayload = { accessLevel: 'organization' | 'restricted'; members: ShareMember[]; shares: Share[] };
+type Payload = { document: DocumentRecord; permission: 'manager' | 'viewer' | 'editor'; versions: Version[]; activity: Activity[] };
 
 function formatSize(bytes: number) {
   if (bytes < 1024) return bytes + ' B';
@@ -58,6 +61,9 @@ function actionLabel(action: string) {
     'document.restored': 'Restored document from trash',
     'document.version.created': 'Uploaded a new version',
     'document.version.restored': 'Restored an earlier version',
+    'document.shared': 'Shared document access',
+    'document.unshared': 'Revoked document access',
+    'document.access.updated': 'Updated document access settings',
   };
   return labels[action] ?? action.replaceAll('.', ' ');
 }
@@ -68,6 +74,9 @@ export function DocumentDetail({ documentId, canManage }: { documentId: string; 
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
+  const [shareData, setShareData] = useState<SharePayload | null>(null);
+  const [selectedMember, setSelectedMember] = useState('');
+  const [selectedPermission, setSelectedPermission] = useState<'viewer' | 'editor'>('viewer');
   const fileRef = useRef<HTMLInputElement>(null);
 
   const load = useCallback(async () => {
@@ -84,6 +93,59 @@ export function DocumentDetail({ documentId, canManage }: { documentId: string; 
       setLoading(false);
     }
   }, [documentId]);
+
+  const loadShares = useCallback(async () => {
+    if (!canManage) return;
+    const response = await fetch(`/api/documents/${documentId}/shares`, { cache: 'no-store' });
+    const result = await response.json();
+    if (response.ok) {
+      setShareData(result);
+      setSelectedMember((current) => current || result.members[0]?.userId || '');
+    }
+  }, [canManage, documentId]);
+
+  useEffect(() => {
+    // Synchronize the sharing panel with the document access API.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void loadShares();
+  }, [loadShares]);
+
+  async function updateAccessLevel(accessLevel: 'organization' | 'restricted') {
+    setBusy(true);
+    try {
+      const response = await fetch(`/api/documents/${documentId}/shares`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accessLevel }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error ?? 'Could not update access.');
+      setNotice(accessLevel === 'organization' ? 'All organization members can access this document.' : 'Document access is now restricted to selected people.');
+      await loadShares();
+    } catch (err) { setNotice(err instanceof Error ? err.message : 'Could not update access.'); }
+    finally { setBusy(false); }
+  }
+
+  async function addShare() {
+    if (!selectedMember) return;
+    setBusy(true);
+    try {
+      const response = await fetch(`/api/documents/${documentId}/shares`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: selectedMember, permission: selectedPermission }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error ?? 'Could not share document.');
+      setNotice('Document access updated.');
+      await loadShares();
+    } catch (err) { setNotice(err instanceof Error ? err.message : 'Could not share document.'); }
+    finally { setBusy(false); }
+  }
+
+  async function removeShare(userId: string) {
+    setBusy(true);
+    try {
+      const response = await fetch(`/api/documents/${documentId}/shares`, { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error ?? 'Could not revoke access.');
+      setNotice('Access revoked.');
+      await loadShares();
+    } catch (err) { setNotice(err instanceof Error ? err.message : 'Could not revoke access.'); }
+    finally { setBusy(false); }
+  }
 
   useEffect(() => {
     // Keep the detail view synchronized with its server resource.
@@ -151,7 +213,7 @@ export function DocumentDetail({ documentId, canManage }: { documentId: string; 
         <div className='flex flex-wrap gap-2'>
           <Button variant='outline' onClick={() => void load()} disabled={loading}><IconRefresh data-icon='inline-start' /> Refresh</Button>
           {doc.status === 'active' && <a href={`/api/documents/${documentId}/download`} className='inline-flex h-9 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90'><IconDownload className='size-4' /> Download</a>}
-          {canManage && doc.status === 'active' && <>
+          {(canManage || data.permission === 'editor') && doc.status === 'active' && <>
             <Button variant='outline' onClick={() => fileRef.current?.click()} disabled={busy}><IconUpload data-icon='inline-start' /> Upload new version</Button>
             <input ref={fileRef} type='file' accept='.pdf,.jpg,.jpeg,.png,.webp,.csv' className='hidden' onChange={uploadVersion} />
           </>}
@@ -191,7 +253,7 @@ export function DocumentDetail({ documentId, canManage }: { documentId: string; 
                       <p className='mt-1 text-xs text-muted-foreground'>{formatSize(version.size)} · {formatDate(version.createdAt)} · {version.creatorName}</p>
                     </div>
                   </div>
-                  {canManage && !version.isCurrent && <Button size='sm' variant='outline' disabled={busy || doc.status === 'deleted'} onClick={() => void restoreVersion(version)}><IconRefresh data-icon='inline-start' /> Restore</Button>}
+                  {(canManage || data.permission === 'editor') && !version.isCurrent && <Button size='sm' variant='outline' disabled={busy || doc.status === 'deleted'} onClick={() => void restoreVersion(version)}><IconRefresh data-icon='inline-start' /> Restore</Button>}
                 </div>
               </div>) : <p className='py-6 text-center text-sm text-muted-foreground'>No version history available.</p>}
             </CardContent>
@@ -199,6 +261,35 @@ export function DocumentDetail({ documentId, canManage }: { documentId: string; 
         </div>
 
         <aside className='space-y-6'>
+          {canManage && <Card>
+            <CardHeader><CardTitle className='text-base'>Sharing & access</CardTitle><CardDescription>Choose who in your organization can access this document.</CardDescription></CardHeader>
+            <CardContent className='space-y-4'>
+              <div className='space-y-2'>
+                <label htmlFor='document-access' className='text-sm font-medium'>Who can access</label>
+                <select id='document-access' value={shareData?.accessLevel ?? doc.accessLevel} disabled={busy || !shareData} onChange={(event) => void updateAccessLevel(event.target.value as 'organization' | 'restricted')} className='h-9 w-full rounded-md border border-input bg-background px-3 text-sm'>
+                  <option value='organization'>Everyone in the organization</option>
+                  <option value='restricted'>Only selected people</option>
+                </select>
+              </div>
+              <Separator />
+              <div className='space-y-2'>
+                <p className='text-sm font-medium'>Share with a member</p>
+                <select value={selectedMember} onChange={(event) => setSelectedMember(event.target.value)} disabled={!shareData?.members.length || busy} className='h-9 w-full rounded-md border border-input bg-background px-3 text-sm'>
+                  {shareData?.members.length ? shareData.members.map((member) => <option key={member.userId} value={member.userId}>{member.name} · {member.email}</option>) : <option value=''>No other organization members</option>}
+                </select>
+                <div className='flex gap-2'>
+                  <select value={selectedPermission} onChange={(event) => setSelectedPermission(event.target.value as 'viewer' | 'editor')} disabled={busy} className='h-9 min-w-0 flex-1 rounded-md border border-input bg-background px-3 text-sm'><option value='viewer'>Can view</option><option value='editor'>Can edit versions</option></select>
+                  <Button size='sm' onClick={() => void addShare()} disabled={busy || !selectedMember}>Share</Button>
+                </div>
+              </div>
+              <Separator />
+              <div className='space-y-3'>
+                <p className='text-sm font-medium'>People with direct access</p>
+                {shareData?.shares.length ? shareData.shares.map((share) => <div key={share.id} className='flex items-center justify-between gap-2 text-sm'><div className='min-w-0'><p className='truncate font-medium'>{share.name}</p><p className='truncate text-xs text-muted-foreground'>{share.email} · {share.permission === 'editor' ? 'Can edit versions' : 'Can view'}</p></div><Button size='sm' variant='ghost' disabled={busy} onClick={() => void removeShare(share.userId)}>Remove</Button></div>) : <p className='text-sm text-muted-foreground'>No individual shares yet.</p>}
+              </div>
+              <p className='text-xs text-muted-foreground'>Organization admins and the uploader retain management access. Editors can upload and restore versions; viewers can preview and download.</p>
+            </CardContent>
+          </Card>}
           <Card>
             <CardHeader><CardTitle className='text-base'>File details</CardTitle></CardHeader>
             <CardContent className='space-y-4 text-sm'>
